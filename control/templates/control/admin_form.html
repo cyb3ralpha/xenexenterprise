@@ -1,0 +1,52 @@
+{% extends "control/base.html" %}
+{% block content %}
+<div class="xv-page-head"><div><h1>{{ page_title }}</h1><p>{% if target %}Last login: {{ target.last_login|date:"d M Y, H:i"|default:"never" }}{% else %}The new administrator can log in at /admin/ with this username and password.{% endif %}</p></div></div>
+<div class="row g-3">
+  <div class="col-12 col-xl-7">
+    <form method="post" class="xv-card" autocomplete="off" novalidate data-guard>{% csrf_token %}
+      <div class="xv-card-head"><h2>Account</h2></div>
+      <div class="xv-card-body d-grid gap-3">
+        {% if form.non_field_errors %}<div class="alert alert-danger mb-0">{{ form.non_field_errors }}</div>{% endif %}
+        {% for f in form %}
+          {% if f.name == "is_active" %}
+            <div class="xv-field is-check form-switch ps-0">{{ f }}<label class="form-check-label" for="{{ f.id_for_label }}">{{ f.label }}</label></div>
+          {% else %}
+            <div class="xv-field"><label class="form-label" for="{{ f.id_for_label }}">{{ f.label }}{% if f.field.required %} <span class="text-danger">*</span>{% endif %}</label>{{ f }}
+              {% if f.name == "username" %}<div class="form-text">Letters, digits and @ . + - _ only.</div>{% endif %}
+              {% for e in f.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}</div>
+          {% endif %}
+        {% endfor %}
+        <div class="d-flex gap-2"><a class="btn btn-light border" href="{% url 'control:admins' %}">Cancel</a><button class="btn btn-primary" type="submit">{% if target %}Save changes{% else %}Create administrator{% endif %}</button></div>
+      </div>
+    </form>
+  </div>
+  <div class="col-12 col-xl-5">
+    <div class="xv-card mb-3"><div class="xv-card-head"><h2>What each role can do</h2></div>
+      <ul class="list-group list-group-flush small">{% for name, desc in roles.items %}<li class="list-group-item"><strong>{{ name }}</strong><br><span class="text-secondary">{{ desc }}</span></li>{% endfor %}</ul></div>
+    {% if target %}
+      <form method="post" action="{% url 'control:admin_password' target.pk %}" class="xv-card mb-3" autocomplete="off">{% csrf_token %}
+        <div class="xv-card-head"><h2>Reset password</h2></div>
+        <div class="xv-card-body d-grid gap-3">
+          <p class="small text-secondary mb-0">Sets a new password and signs this person out of other devices. Share it with them securely.</p>
+          {% for f in pw_form %}<div class="xv-field"><label class="form-label" for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}</div>{% endfor %}
+          <div><button class="btn btn-outline-primary" type="submit" data-confirm="Set a new password for {{ target.username }}?">Set new password</button></div>
+        </div>
+      </form>
+      <form method="post" action="{% url 'control:admin_signout' target.pk %}" class="xv-card">{% csrf_token %}
+        <div class="xv-card-body d-flex flex-wrap align-items-center gap-2 justify-content-between">
+          <span class="small text-secondary">Lost device or suspicious activity?</span>
+          <button class="btn btn-outline-danger" type="submit" data-confirm="Sign {{ target.username }} out of all their sessions?" data-confirm-style="btn-danger">Sign out everywhere</button>
+        </div>
+      </form>
+      {% if request.user.is_superuser %}
+      <form method="post" action="{% url 'control:admin_reset_2fa' target.pk %}" class="xv-card mt-3">{% csrf_token %}
+        <div class="xv-card-body d-flex flex-wrap align-items-center gap-2 justify-content-between">
+          <span class="small text-secondary">Lost their authenticator app? Reset two-factor login so they can set it up again.</span>
+          <button class="btn btn-light border" type="submit" data-confirm="Reset two-factor login for {{ target.username }}?"><i class="bi bi-shield-x"></i> Reset two-factor</button>
+        </div>
+      </form>
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends "base.html" %}{% load static xenex_extras %}
+{% block title %}About Us - Xenex{% endblock %}
+{% block description %}Learn about Xenex, our mission, vision, and the team behind the technology.{% endblock %}
+{% block keywords %}About, Mission, Vision, Team, Xenex{% endblock %}
+{% block content %}
+{% include "partials/page_hero.html" with crumb="About Us" eyebrow="Who we are" ptitle="About Xenex" sub="A technology company dedicated to turning your vision into reality through innovation, expertise and a passion for excellence." %}
+
+<section class="section">
+  <div class="container split split--center">
+    <div><h2 data-split>Full-service <em>technology company.</em></h2></div>
+    <div class="prose reveal">
+      <p><strong>Xenex is a forward-thinking technology company</strong> founded with a commitment to engineering high-performance software, cloud infrastructure and AI-driven systems for businesses worldwide.</p>
+      <p>Headquartered in Pakistan, we combine top-tier software talent with rigorous engineering standards to build reliable digital platforms that solve complex business challenges and drive measurable results.</p>
+      <ul class="ticks">
+        <li><i class="fa-solid fa-check"></i>End-to-end product engineering from concept to deployment</li>
+        <li><i class="fa-solid fa-check"></i>Strict code quality, security protocols and scalable architecture</li>
+        <li><i class="fa-solid fa-check"></i>Dedicated technical consultation and agile delivery cycles</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section section--alt section--tight">
+  <span class="fx fx-grid fx-grid--soft" aria-hidden="true"></span>
+  <div class="container">
+    <div class="stats">
+      {% for n, suffix, label in stats %}
+      <div class="stat reveal" style="--i:{{ forloop.counter0 }}"><b><span data-count="{{ n }}">{{ n }}</span>{{ suffix }}</b><small>{{ label }}</small></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="vsplit" id="vision">
+  <span class="fx fx-grid fx-grid--soft" aria-hidden="true"></span>
+  <div class="container">
+    <div class="vsplit__grid">
+      <div class="vsplit__left">
+        <h2 class="vsplit__title" data-observe>
+          {% for ln in "Your vision, | our | technology."|lines %}
+          <span class="mask"><span style="--i:{{ forloop.counter0 }}">{% if forloop.counter == 2 %}<em>{{ ln }}</em>{% else %}{{ ln }}{% endif %}</span></span>
+          {% endfor %}
+        </h2>
+      </div>
+      <div class="vsplit__right">
+        <div class="vblock reveal"><span class="label">Our Mission</span><h3>{{ mission_title }}</h3><p>{{ mission_body }}</p></div>
+        <div class="vdivider" data-observe></div>
+        <div class="vblock reveal" style="--i:2"><span class="label">Our Vision</span><h3>{{ vision_title }}</h3><p>{{ vision_body }}</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="shead"><h2 data-split>The principles behind <em>every project.</em></h2></div>
+    <div class="grid grid--3">
+      {% for icon, title, text in values %}
+      <article class="card reveal" style="--i:{{ forloop.counter0 }}"><span class="card__num">{{ forloop.counter|stringformat:"02d" }}</span><span class="card__icon"><i class="fa-solid {{ icon }}"></i></span><h3>{{ title }}</h3><p>{{ text }}</p></article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section--alt">
+  <div class="container split split--center">
+    <div>
+      <h2 data-split>Technology should be an <em>accelerator, not a bottleneck.</em></h2>
+      <p class="lede reveal">We partner with our clients to modernize legacy systems, automate critical workflows and build resilient products, while nurturing technical talent through hands-on training and industry mentorship.</p>
+    </div>
+    <ol class="steps reveal">
+      <li><div><b>Transparent engineering</b><span>Client-aligned processes and regular sprint reviews.</span></div></li>
+      <li><div><b>Modern AI &amp; cloud</b><span>Continuous adoption of proven frameworks and platforms.</span></div></li>
+      <li><div><b>Growing talent</b><span>Courses and mentorship that build job-ready professionals.</span></div></li>
+    </ol>
+  </div>
+</section>
+
+{% include "partials/cta_band.html" %}
+{% endblock %}

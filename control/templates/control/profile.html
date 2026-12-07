@@ -1,0 +1,26 @@
+{% extends "control/base.html" %}
+{% block content %}
+<div class="xv-page-head"><div><h1>My profile</h1><p>Signed in as <strong>{{ request.user.get_username }}</strong> · <span class="xv-role-pill">{{ role }}</span></p></div>
+  <div class="xv-page-actions"><a class="btn {% if two_factor_on %}btn-light border{% else %}btn-primary{% endif %}" href="{% url 'control:two_factor' %}"><i class="bi bi-shield-lock"></i> Two-factor login: {% if two_factor_on %}On{% else %}Off, set it up{% endif %}</a></div></div>
+<div class="row g-3">
+  <div class="col-12 col-lg-6">
+    <form method="post" class="xv-card">{% csrf_token %}<input type="hidden" name="form" value="profile">
+      <div class="xv-card-head"><h2>Personal details</h2></div>
+      <div class="xv-card-body d-grid gap-3">
+        {% for f in profile_form %}<div class="xv-field"><label class="form-label" for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{% for e in f.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}</div>{% endfor %}
+        <div><button class="btn btn-primary" type="submit">Save details</button></div>
+      </div>
+    </form>
+  </div>
+  <div class="col-12 col-lg-6">
+    <form method="post" class="xv-card" autocomplete="off">{% csrf_token %}<input type="hidden" name="form" value="password">
+      <div class="xv-card-head"><h2>Change password</h2></div>
+      <div class="xv-card-body d-grid gap-3">
+        <p class="small text-secondary mb-0">Use at least 10 characters; avoid common words and anything similar to your username.</p>
+        {% for f in password_form %}<div class="xv-field"><label class="form-label" for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{% for e in f.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}</div>{% endfor %}
+        <div><button class="btn btn-primary" type="submit">Change password</button></div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

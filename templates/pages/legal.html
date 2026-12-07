@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}{{ page.title }} - Xenex{% endblock %}
+{% block description %}{{ page.intro }}{% endblock %}
+{% block content %}
+{% include "partials/page_hero.html" with crumb=page.title eyebrow="Legal" ptitle=page.title sub=page.intro %}
+<section class="section"><div class="container" style="max-width:860px"><div class="prose">{{ page.body|safe }}<p style="color:var(--muted);font-size:.9rem;margin-top:30px">Last updated {{ page.updated_at|date:"j F Y" }}</p></div></div></section>
+{% endblock %}

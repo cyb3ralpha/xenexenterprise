@@ -1,0 +1,22 @@
+<section class="ac-top"><div class="container">
+  <div class="ac-top__row">
+    <div>
+      <span class="ac-eyebrow"><i class="fa-solid fa-graduation-cap"></i>{{ eyebrow|default:"Xenex Academy" }}</span>
+      <h1>{{ heading }}</h1>
+      {% if sub %}<p>{{ sub }}</p>{% endif %}
+    </div>
+    {% if cta_url or cta2_url %}<div class="btn-row">
+      {% if cta_url %}<a class="btn btn--primary" href="{{ cta_url }}"><span>{{ cta }}</span><i class="fa-solid fa-arrow-right"></i></a>{% endif %}
+      {% if cta2_url %}<a class="btn btn--ghost" href="{{ cta2_url }}"><i class="fa-solid fa-right-to-bracket"></i><span>{{ cta2 }}</span></a>{% endif %}
+    </div>{% endif %}
+  </div>
+  {% if user.is_authenticated %}
+  <nav class="ac-tabs" aria-label="Academy">
+    <a href="{% url 'academy:dashboard' %}"{% if acnav == 'courses' %} class="is-active"{% endif %}><i class="fa-solid fa-book-open"></i>My learning</a>
+    <a href="{% url 'academy:orders' %}"{% if acnav == 'orders' %} class="is-active"{% endif %}><i class="fa-solid fa-receipt"></i>Orders</a>
+    <a href="{% url 'academy:certificates' %}"{% if acnav == 'certificates' %} class="is-active"{% endif %}><i class="fa-solid fa-award"></i>Certificates</a>
+    <a href="{% url 'academy:account' %}"{% if acnav == 'account' %} class="is-active"{% endif %}><i class="fa-solid fa-user"></i>Account</a>
+    <form method="post" action="{% url 'academy:logout' %}">{% csrf_token %}<button type="submit"><i class="fa-solid fa-arrow-right-from-bracket"></i>Sign out</button></form>
+  </nav>
+  {% endif %}
+</div></section>

@@ -1,0 +1,17 @@
+{% load humanize %}<a class="ac-course" href="{% url 'academy:course' c.slug %}">
+  <div class="ac-cover">{% if c.cover_image %}<img src="{{ c.cover_image.url }}" alt="" loading="lazy">{% else %}<i class="fa-solid fa-graduation-cap ac-cover__mark" aria-hidden="true"></i>{% endif %}
+    {% if c.level %}<span class="ac-chip">{{ c.get_level_display }}</span>{% endif %}</div>
+  <div class="ac-course__body">
+    <h3>{{ c.title }}</h3>
+    <p>{{ c.description|truncatechars:110 }}</p>
+    <div class="ac-course__meta">
+      {% if c.n_lessons %}<span><i class="fa-solid fa-play"></i>{{ c.n_lessons }} lesson{{ c.n_lessons|pluralize }}</span>{% endif %}
+      {% if c.duration %}<span><i class="fa-regular fa-clock"></i>{{ c.duration }}</span>{% endif %}
+      <span><i class="fa-solid fa-infinity"></i>{% if c.access_days %}{{ c.access_days }}-day access{% else %}Lifetime access{% endif %}</span>
+    </div>
+    <div class="ac-course__foot">
+      <span class="ac-price">{% if c.academy_price %}Rs. {{ c.academy_price|floatformat:0|intcomma }}{% else %}Free{% endif %}</span>
+      <span class="link-arrow">View course <i class="fa-solid fa-arrow-right"></i></span>
+    </div>
+  </div>
+</a>

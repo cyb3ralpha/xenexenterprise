@@ -1,0 +1,46 @@
+{% extends "base.html" %}{% load humanize %}
+{% block title %}{{ course.title }} - Xenex{% endblock %}
+{% block description %}{{ course.description|truncatechars:160 }}{% endblock %}
+{% block keywords %}{{ course.title }}, Courses, Xenex, Training{% endblock %}
+{% block og_title %}{{ course.title }} - Xenex{% endblock %}
+{% block og_description %}{{ course.description|truncatechars:160 }}{% endblock %}
+{% block content %}
+{% url 'courses' as courses_url %}
+{% include "partials/page_hero.html" with parent="Courses" parent_url=courses_url crumb=course.title eyebrow=course.target_audience|default:"Course" ptitle=course.title sub=course.description %}
+
+<section class="section"><div class="container detail">
+  <div>
+    <div class="prose reveal"><h2>About this course</h2><p>{{ course.description|linebreaksbr }}</p></div>
+    {% with outcomes=course.outcome_list %}{% if outcomes %}
+      <h3 class="reveal" style="margin-top:30px">What you'll learn</h3>
+      <ul class="xtopics reveal">{% for o in outcomes %}<li><i class="fa-solid fa-check"></i>{{ o }}</li>{% endfor %}</ul>
+    {% endif %}{% endwith %}
+    {% with modules=course.module_list %}{% if modules %}
+      <h3 class="reveal" style="margin-top:30px">Course Modules</h3>
+      <ul class="xtopics reveal">{% for m in modules %}<li><i class="fa-solid fa-check"></i>{{ m }}</li>{% endfor %}</ul>
+    {% endif %}{% endwith %}
+    {% if not course.is_open %}<div class="xnote reveal" style="margin-top:28px"><i class="fa-solid fa-circle-info"></i><span>Enrollment for this course is currently closed. <a href="{% url 'contact' %}?enroll={{ course.slug }}">Ask about the next batch</a>.</span></div>{% endif %}
+  </div>
+
+  <aside class="sidebar"><div class="panel reveal"><h3>Course details</h3><ul class="facts">
+    <li><i class="fa-regular fa-clock"></i><span><small>Duration</small><strong>{{ course.duration|default:"To be announced" }}</strong></span></li>
+    <li><i class="fa-solid fa-users"></i><span><small>Target audience</small><strong>{{ course.target_audience|default:"Everyone" }}</strong></span></li>
+    {% if course.level %}<li><i class="fa-solid fa-signal"></i><span><small>Level</small><strong>{{ course.get_level_display }}</strong></span></li>{% endif %}
+    {% if course.instructor %}<li><i class="fa-solid fa-chalkboard-user"></i><span><small>Instructor</small><strong>{{ course.instructor }}</strong></span></li>{% endif %}
+    <li><i class="fa-solid fa-money-bill-wave"></i><span><small>Full course fee</small><strong>Rs. {{ course.price_full|floatformat:0|intcomma }}</strong></span></li>
+    <li><i class="fa-solid fa-money-bill"></i><span><small>Per lesson fee</small><strong>Rs. {{ course.price_per_lesson|floatformat:0|intcomma }}</strong></span></li>
+    <li><i class="fa-solid fa-signal"></i><span><small>Status</small><span class="status {% if course.is_open %}status--open{% else %}status--planning{% endif %}">{% if course.is_open %}Enrolling now{% else %}Enrollment for this course is currently closed{% endif %}</span></span></li>
+  </ul>
+  {% if course.in_academy %}<div class="btn-row" style="margin-top:18px"><a class="btn btn--primary" style="width:100%" href="{% url 'academy:course' course.slug %}"><i class="fa-solid fa-circle-play"></i><span>{% if course.academy_price %}Take it online · Rs. {{ course.academy_price|floatformat:0|intcomma }}{% else %}Take it online · Free{% endif %}</span></a></div>{% endif %}
+  {% if course.is_open %}<div class="btn-row" style="margin-top:10px"><a class="btn {% if course.in_academy %}btn--ghost{% else %}btn--primary{% endif %}" style="width:100%" href="{% url 'enroll_course' course.slug %}"><span>{% if course.in_academy %}Apply for classroom batch{% else %}Enroll now{% endif %}</span><i class="fa-solid fa-arrow-right"></i></a></div>
+  {% else %}<div class="btn-row" style="margin-top:18px"><a class="btn btn--ghost" style="width:100%" href="{% url 'contact' %}?enroll={{ course.slug }}"><span>Ask about the next batch</span></a></div>{% endif %}
+  </div></aside>
+</div></section>
+
+{% if others %}
+<section class="section section--alt"><div class="container">
+  <div class="xhead"><span class="kicker">Keep learning</span><h2>Other courses</h2></div>
+  <div class="igrid">{% for c in others|slice:":3" %}{% include "partials/course_card.html" %}{% endfor %}</div>
+</div></section>
+{% endif %}
+{% endblock %}

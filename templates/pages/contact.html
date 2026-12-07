@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Contact Us - Xenex{% endblock %}
+{% block description %}Get in touch with Xenex for your technology needs. We're here to help.{% endblock %}
+{% block keywords %}Contact, Support, Inquiries, Xenex{% endblock %}
+{% block toasts %}{% endblock %}
+{% block content %}
+{% include "partials/page_hero.html" with crumb="Contact Us" eyebrow="Get in Touch" ptitle="Contact Us" sub="Questions, projects, partnerships or course enrollment. Send us a message and we'll get back to you within 24 hours." %}
+
+<section class="section">
+  <div class="container contact-grid">
+    <div class="contact-info">
+      <div class="info-card reveal"><i class="fa-solid fa-phone"></i><div><strong>Phone</strong><a href="tel:{{ site.phone_link }}">{{ site.phone }}</a></div></div>
+      <div class="info-card reveal"><i class="fa-solid fa-envelope"></i><div><strong>Email</strong><a href="mailto:{{ site.email }}">{{ site.email }}</a></div></div>
+      <div class="info-card reveal"><i class="fa-regular fa-clock"></i><div><strong>Working hours</strong><span>Monday - Friday: {{ site.hours_weekdays }}<br>Saturday - Sunday: Closed</span></div></div>
+      <div class="socials" aria-label="Social channels" style="margin-top:6px">{% for name, icon, url in social_links %}<a href="{{ url }}"{% if url != "#" %} target="_blank" rel="noopener noreferrer"{% endif %} aria-label="{{ name }}"><i class="{{ icon }}"></i></a>{% endfor %}</div>
+    </div>
+
+    <div class="form-card reveal">
+      <h2>Send Us a Message</h2>
+      <p style="color:var(--muted);margin-bottom:8px">Complete the form below and our team will get back to you shortly.</p>
+      {% include "partials/messages.html" %}
+      {% if course %}<div class="xnote" style="margin:14px 0"><i class="fa-solid fa-graduation-cap"></i><span>Enrolling In: <strong>{{ course.title }}</strong></span></div>{% endif %}
+      <form method="post" action="{{ request.get_full_path }}" data-loading novalidate>{% csrf_token %}{% include "partials/honeypot.html" %}
+        <div class="form-grid">
+          <div class="field{% if form.name.errors %} has-error{% endif %}"><label for="id_name">Full Name <b>*</b></label><input id="id_name" type="text" name="name" value="{{ form.name.value|default:'' }}" required maxlength="150" autocomplete="name" placeholder="Your name">{% for e in form.name.errors %}<span class="err">{{ e }}</span>{% endfor %}</div>
+          <div class="field{% if form.email.errors %} has-error{% endif %}"><label for="id_email">Email Address <b>*</b></label><input id="id_email" type="email" name="email" value="{{ form.email.value|default:'' }}" required maxlength="190" autocomplete="email" placeholder="you@domain.com">{% for e in form.email.errors %}<span class="err">{{ e }}</span>{% endfor %}</div>
+          <div class="field{% if form.phone.errors %} has-error{% endif %}"><label for="id_phone">Phone Number</label><input id="id_phone" type="tel" name="phone" value="{{ form.phone.value|default:'' }}" maxlength="40" autocomplete="tel" placeholder="+92 300 1234567">{% for e in form.phone.errors %}<span class="err">{{ e }}</span>{% endfor %}</div>
+          <div class="field"><label for="id_subject">Subject</label><select id="id_subject" name="subject"><option value="">Select a subject…</option>{% for value, label in subjects %}<option value="{{ value }}"{% if form.subject.value == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+          <div class="field field--full{% if form.message.errors %} has-error{% endif %}"><label for="id_message">Your Message <b>*</b></label><textarea id="id_message" name="message" required maxlength="4000" placeholder="Tell us about your project or inquiry...">{{ form.message.value|default:'' }}</textarea>{% for e in form.message.errors %}<span class="err">{{ e }}</span>{% endfor %}</div>
+        </div>
+        <div class="btn-row" style="margin-top:24px"><button class="btn btn--primary" type="submit"><span>{% if course %}Enroll Now{% else %}Send Message{% endif %}</span><i class="fa-solid fa-paper-plane"></i></button></div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

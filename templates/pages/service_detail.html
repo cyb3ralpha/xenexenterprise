@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ service.name }} - Xenex{% endblock %}
+{% block description %}{{ service.description|truncatechars:160 }}{% endblock %}
+{% block keywords %}{{ service.name }}, Xenex, Services, {{ service.category|default:"Technology" }}{% endblock %}
+{% block og_title %}{{ service.name }} - Xenex{% endblock %}
+{% block og_description %}{{ service.description|truncatechars:160 }}{% endblock %}
+{% block content %}
+{% url 'services' as services_url %}
+{% include "partials/page_hero.html" with parent="Services" parent_url=services_url crumb=service.name eyebrow=service.category|default:"Service" ptitle=service.name sub=service.description %}
+
+<section class="section"><div class="container detail">
+  <div>
+    <div class="prose reveal"><h2>About {{ service.name }}</h2>{% for p in service.detail_paragraphs %}<p>{{ p }}</p>{% endfor %}</div>
+
+    {% with features=service.feature_list technologies=service.technology_list %}
+    {% if features %}
+      <h3 class="reveal" style="margin-top:30px">Key Features</h3>
+      <ul class="xtopics reveal">{% for f in features %}<li><i class="fa-solid fa-check"></i>{{ f }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% if technologies %}
+      <h3 class="reveal" style="margin-top:34px">Technologies We Use</h3>
+      <div class="tagrow reveal">{% for t in technologies %}<span>{{ t }}</span>{% endfor %}</div>
+    {% endif %}
+    {% if not features and not technologies %}
+      <div class="xnote reveal" style="margin-top:28px"><i class="fa-solid fa-circle-info"></i><span>More service information will be available soon. Please contact us for complete details.</span></div>
+    {% endif %}
+    {% endwith %}
+  </div>
+
+  <aside class="sidebar"><div class="panel reveal"><h3>Get started</h3>
+    <p style="font-size:14px;color:var(--muted)">Ready to discuss your {{ service.name }} project? Contact us today for a free consultation.</p>
+    <ul class="facts">
+      <li><i class="fa-solid fa-tag"></i><span><small>Category</small><strong>{{ service.category|default:"General" }}</strong></span></li>
+      <li><i class="fa-solid fa-phone"></i><span><small>Phone</small><strong><a href="tel:{{ site.phone_link }}">{{ site.phone }}</a></strong></span></li>
+      <li><i class="fa-solid fa-envelope"></i><span><small>Email</small><strong><a href="mailto:{{ site.email }}">{{ site.email }}</a></strong></span></li>
+    </ul>
+    <div class="btn-row" style="margin-top:18px"><a class="btn btn--primary" style="width:100%" href="{% url 'inquiry_service' service.slug %}"><span>Start your project</span><i class="fa-solid fa-arrow-right"></i></a></div>
+  </div></aside>
+</div></section>
+
+{% if others %}
+<section class="section section--alt"><div class="container">
+  <div class="xhead"><span class="kicker">Our services</span><h2>More from Xenex</h2></div>
+  <div class="igrid">
+    {% for o in others|slice:":3" %}
+    <a class="icard reveal" style="--i:{{ forloop.counter0 }}" href="{{ o.get_url }}">
+      <span class="icard__go" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+      <i class="fa-solid {{ o.icon_class }} icard__icon" aria-hidden="true"></i>
+      <h3 style="margin-top:28px">{{ o.name }}</h3><p>{{ o.description }}</p>
+    </a>
+    {% endfor %}
+  </div>
+</div></section>
+{% endif %}
+{% endblock %}

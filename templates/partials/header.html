@@ -1,0 +1,49 @@
+{% load static %}
+<header class="site-header" id="siteHeader">
+  <div class="container site-header__inner">
+    <a class="brand" href="{% url 'home' %}" aria-label="{{ site.company_name }} home">
+      <img src="{% static 'logo/xenex-logo-sm.png' %}" alt="{{ site.company_name }}" width="320" height="108">
+    </a>
+    <nav class="nav" aria-label="Main navigation">
+      <ul class="nav__list">
+        <li><a class="nav__link{% if nav == 'home' %} is-active{% endif %}" href="{% url 'home' %}">{% if nav == 'home' %}<span class="sq"></span>{% endif %}Home</a></li>
+        <li><a class="nav__link{% if nav == 'about' %} is-active{% endif %}" href="{% url 'about' %}">{% if nav == 'about' %}<span class="sq"></span>{% endif %}About Us</a></li>
+        <li class="has-drop"><a class="nav__link{% if nav == 'services' %} is-active{% endif %}" href="{% url 'services' %}">{% if nav == 'services' %}<span class="sq"></span>{% endif %}Services <i class="fa-solid fa-chevron-down chev"></i></a>
+          <ul class="drop">
+            {% for s in nav_services %}<li><a href="{{ s.get_url }}"><b>{{ s.name }}</b><small>{{ s.category|default:"Technology" }}</small></a></li>{% endfor %}
+            <li><a href="{% url 'services' %}"><b>All services</b><small>Everything Xenex builds, secures and grows</small></a></li>
+          </ul>
+        </li>
+        <li><a class="nav__link{% if nav == 'academy' or nav == 'courses' %} is-active{% endif %}" href="{% url 'academy:dashboard' %}">{% if nav == 'academy' or nav == 'courses' %}<span class="sq"></span>{% endif %}Academy</a></li>
+        <li><a class="nav__link{% if nav == 'blog' %} is-active{% endif %}" href="{% url 'blog' %}">{% if nav == 'blog' %}<span class="sq"></span>{% endif %}Blog</a></li>
+        <li><a class="nav__link{% if nav == 'contact' %} is-active{% endif %}" href="{% url 'contact' %}">{% if nav == 'contact' %}<span class="sq"></span>{% endif %}Contact Us</a></li>
+      </ul>
+    </nav>
+    {% if user.is_authenticated and not user.is_staff %}<div class="hdr-cta">
+      <a class="btn btn--primary btn--sm" href="{% url 'academy:dashboard' %}"><i class="fa-solid fa-graduation-cap"></i><span>My learning</span></a>
+    </div>{% endif %}
+    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<div class="mnav" id="mnav" aria-hidden="true">
+  <div class="mnav__top">
+    <a href="{% url 'home' %}"><img src="{% static 'logo/xenex-logo-sm.png' %}" alt="{{ site.company_name }}" width="110" height="37" style="height:34px;width:auto"></a>
+    <button class="mnav__close" id="mnavClose" type="button">Close</button>
+  </div>
+  <nav class="mnav__list" aria-label="Mobile navigation">
+    <div class="mnav__item" style="--i:0"><a href="{% url 'home' %}"{% if nav == 'home' %} class="is-active"{% endif %}><span>Home</span><span class="arr">&#8599;</span></a></div>
+    <div class="mnav__item" style="--i:1"><a href="{% url 'about' %}"{% if nav == 'about' %} class="is-active"{% endif %}><span>About Us</span><span class="arr">&#8599;</span></a></div>
+    <div class="mnav__item" style="--i:2">
+      <button type="button" class="mnav__toggle" aria-expanded="false">Services<i class="fa-solid fa-chevron-down"></i></button>
+      <div class="mnav__sub">
+        {% for s in nav_services %}<a href="{{ s.get_url }}"><b>{{ s.name }}</b><small>{{ s.category|default:"Technology" }}</small></a>{% endfor %}
+        <a href="{% url 'services' %}"><b>All services</b><small>Everything Xenex builds, secures and grows</small></a>
+      </div>
+    </div>
+    <div class="mnav__item" style="--i:3"><a href="{% url 'academy:dashboard' %}"{% if nav == 'academy' or nav == 'courses' %} class="is-active"{% endif %}><span>{% if user.is_authenticated and not user.is_staff %}My learning{% else %}Academy{% endif %}</span><span class="arr">&#8599;</span></a></div>
+    <div class="mnav__item" style="--i:4"><a href="{% url 'blog' %}"{% if nav == 'blog' %} class="is-active"{% endif %}><span>Blog</span><span class="arr">&#8599;</span></a></div>
+    <div class="mnav__item" style="--i:5"><a href="{% url 'contact' %}"{% if nav == 'contact' %} class="is-active"{% endif %}><span>Contact Us</span><span class="arr">&#8599;</span></a></div>
+  </nav>
+  <div class="mnav__foot"><span>{{ site.company_name }} &copy; {% now "Y" %}</span><span>{{ site.tagline }}</span></div>
+</div>

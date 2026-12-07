@@ -1,0 +1,31 @@
+{% extends "control/base.html" %}
+{% block content %}
+<div class="xv-page-head"><div><h1>Activity log</h1><p>Every change made through the dashboard. Entries can't be edited or deleted.</p></div></div>
+<div class="xv-card">
+  <form class="xv-toolbar" method="get">
+    <div class="xv-filter-search"><i class="bi bi-search"></i><input class="form-control" type="search" name="q" value="{{ f.q }}" placeholder="Search records or details" aria-label="Search"></div>
+    <select class="form-select" name="action" data-autosubmit aria-label="Action"><option value="">Action: all</option>{% for v, l in actions %}<option value="{{ v }}"{% if f.action == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+    <select class="form-select" name="module" data-autosubmit aria-label="Section"><option value="">Section: all</option>{% for mo in modules %}{% if mo %}<option value="{{ mo }}"{% if f.module == mo %} selected{% endif %}>{{ mo }}</option>{% endif %}{% endfor %}</select>
+    <select class="form-select" name="user" data-autosubmit aria-label="Administrator"><option value="">Person: all</option>{% for u in users %}<option value="{{ u }}"{% if f.user == u %} selected{% endif %}>{{ u }}</option>{% endfor %}</select>
+    <select class="form-select" name="result" data-autosubmit aria-label="Result"><option value="">Result: all</option><option value="ok"{% if f.result == "ok" %} selected{% endif %}>Succeeded</option><option value="failed"{% if f.result == "failed" %} selected{% endif %}>Failed</option></select>
+    <button class="btn btn-light border" type="submit">Apply</button>
+  </form>
+  {% if page_obj.object_list %}
+    <div class="table-responsive d-none d-md-block"><table class="table xv-table">
+      <thead><tr><th>When</th><th>Who</th><th>Action</th><th>Section</th><th>Record</th><th>Details</th></tr></thead>
+      <tbody>{% for a in page_obj %}
+        <tr><td class="text-nowrap">{{ a.created_at|date:"d M Y, H:i" }}</td><td>{{ a.username|default:"system" }}</td>
+          <td><span class="badge rounded-pill badge-status {% if not a.success %}text-bg-danger{% elif a.action == 'delete' %}text-bg-warning{% elif a.action == 'create' %}text-bg-success{% else %}text-bg-info{% endif %}">{{ a.get_action_display }}</span></td>
+          <td>{{ a.module|default:"—" }}</td><td>{{ a.object_repr|default:"—" }}</td>
+          <td class="small text-secondary">{{ a.message }}{% if a.details %}<span class="d-block">{{ a.details }}</span>{% endif %}</td></tr>
+      {% endfor %}</tbody>
+    </table></div>
+    <ul class="xv-mobile-list d-md-none">{% for a in page_obj %}
+      <li><div class="main"><span class="fw-semibold d-block">{{ a.get_action_display }} {{ a.object_repr }}</span><div class="sub">{{ a.username|default:"system" }} · {{ a.module }} · {{ a.created_at|date:"d M, H:i" }}</div>{% if a.message %}<div class="sub">{{ a.message }}</div>{% endif %}</div></li>
+    {% endfor %}</ul>
+    {% if page_obj.paginator.num_pages > 1 %}<div class="xv-pagination"><span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span><div class="btn-group">
+      {% if page_obj.has_previous %}<a class="btn btn-sm btn-light border" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Previous</a>{% endif %}
+      {% if page_obj.has_next %}<a class="btn btn-sm btn-light border" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Next</a>{% endif %}</div></div>{% endif %}
+  {% else %}<div class="xv-empty"><i class="bi bi-clock-history"></i>No activity recorded{% if f.q or f.action or f.module or f.user %} for these filters{% endif %}.</div>{% endif %}
+</div>
+{% endblock %}

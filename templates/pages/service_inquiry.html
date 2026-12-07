@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Service Inquiry - Xenex{% endblock %}
+{% block description %}Request a consultation for our services. We'll get back to you within 24 hours.{% endblock %}
+{% block toasts %}{% endblock %}
+{% block content %}
+{% url 'services' as services_url %}
+{% include "partials/page_hero.html" with parent="Services" parent_url=services_url crumb="Service Inquiry" eyebrow="Start a project" ptitle="Service Inquiry" sub="Tell us about your project and we'll get back to you within 24 hours." %}
+
+<section class="section">
+  <div class="container contact-grid">
+    <div class="contact-info">
+      {% if selected %}<div class="info-card reveal"><i class="fa-solid {{ selected.icon_class }}"></i><div><strong>You are inquiring about:</strong><span>{{ selected.name }}</span></div></div>{% endif %}
+      <div class="info-card reveal"><i class="fa-solid fa-phone"></i><div><strong>Phone</strong><a href="tel:{{ site.phone_link }}">{{ site.phone }}</a></div></div>
+      <div class="info-card reveal"><i class="fa-solid fa-envelope"></i><div><strong>Email</strong><a href="mailto:{{ site.email }}">{{ site.email }}</a></div></div>
+      <div class="panel reveal"><h3>What happens next?</h3>
+        <ol class="steps">
+          <li><div><b>We review your inquiry</b><span>The right specialist reads your project details.</span></div></li>
+          <li><div><b>We contact you within 24 hours</b><span>To schedule a free consultation.</span></div></li>
+          <li><div><b>We propose a solution</b><span>Scope, timeline and cost, in writing.</span></div></li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="form-card reveal">
+      <h2>Request a Consultation</h2>
+      <p style="color:var(--muted);margin-bottom:8px">Fields marked <b style="color:var(--blue-2)">*</b> are required.</p>
+      {% include "partials/messages.html" %}
+      <form method="post" data-loading novalidate>{% csrf_token %}{% include "partials/honeypot.html" %}
+        <div class="form-grid">
+          <div class="field field--full{% if form.service.errors %} has-error{% endif %}"><label for="id_service">Select Service <b>*</b></label>
+            <select id="id_service" name="service" required><option value="">Select a service</option>
+              {% for srv in all_services %}<option value="{{ srv.pk }}"{% if form.service.value|stringformat:"s" == srv.pk|stringformat:"s" %} selected{% endif %}>{{ srv.name }}{% if srv.category %} ({{ srv.category }}){% endif %}</option>{% endfor %}
+            </select>{% for e in form.service.errors %}<span class="err">{{ e }}</span>{% endfor %}</div>
+          <div class="field{% if form.name.errors %} has-error{% endif %}"><label for="id_name">Full Name <b>*</b></label><input id="id_name" type="text" name="name" value="{{ form.name.value|default:'' }}" required maxlength="150" autocomplete="name" placeholder="Your full name">{% for e in form.name.errors %}<span class="err">{{ e }}</span>{% endfor %}</div>
+          <div class="field{% if form.email.errors %} has-error{% endif %}"><label for="id_email">Email Address <b>*</b></label><input id="id_email" type="email" name="email" value="{{ form.email.value|default:'' }}" required maxlength="190" autocomplete="email" placeholder="you@domain.com">{% for e in form.email.errors %}<span class="err">{{ e }}</span>{% endfor %}</div>
+          <div class="field field--full{% if form.phone.errors %} has-error{% endif %}"><label for="id_phone">Phone Number</label><input id="id_phone" type="tel" name="phone" value="{{ form.phone.value|default:'' }}" maxlength="40" autocomplete="tel" placeholder="+92 300 1234567">{% for e in form.phone.errors %}<span class="err">{{ e }}</span>{% endfor %}</div>
+          <div class="field field--full{% if form.message.errors %} has-error{% endif %}"><label for="id_message">Project Details <b>*</b></label><textarea id="id_message" name="message" required maxlength="4000" placeholder="Tell us about your project requirements, goals and expectations...">{{ form.message.value|default:'' }}</textarea>{% for e in form.message.errors %}<span class="err">{{ e }}</span>{% endfor %}</div>
+        </div>
+        <div class="btn-row" style="margin-top:24px"><button class="btn btn--primary" type="submit"><span>Submit Inquiry</span><i class="fa-solid fa-paper-plane"></i></button></div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

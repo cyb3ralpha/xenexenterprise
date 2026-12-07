@@ -1,0 +1,133 @@
+{% extends "control/base.html" %}
+{% block content %}
+<div class="xv-page-head">
+  <div>
+    <h1>{{ page_title }}</h1>
+    <p>{% if obj %}{{ m.singular|capfirst }} in {{ m.label }}{% else %}Fill in the details below, then save.{% endif %}</p>
+  </div>
+  <div class="xv-page-actions">
+    {% for label, url, icon in related %}<a class="btn btn-light border" href="{{ url }}"{% if url|slice:":4" == "http" or url|slice:":7" == "mailto:" %} target="_blank" rel="noopener"{% endif %}><i class="bi {{ icon }}"></i> {{ label }}</a>{% endfor %}
+    {% for key, label, icon, style, confirm in object_actions %}
+      <form method="post" action="{% url 'control:object_action' m.key obj.pk key %}" class="d-inline">{% csrf_token %}
+        <button class="btn btn-{{ style }}" type="submit" data-confirm="{{ confirm }}"><i class="bi {{ icon }}"></i> {{ label }}</button>
+      </form>
+    {% endfor %}
+  </div>
+</div>
+
+{% if note %}
+<div class="xv-guide d-flex gap-3 align-items-start mb-3"><i class="bi bi-info-circle fs-5"></i><div>
+  <div><strong>Appears on:</strong> {{ note.where }}</div>
+  {% if note.fields %}<ul class="mb-1 mt-1 ps-3 small">{% for label, help in note.fields %}<li><strong>{{ label }}:</strong> {{ help }}</li>{% endfor %}</ul>{% endif %}
+  {% if note.tip %}<div class="small text-secondary">{{ note.tip }}</div>{% endif %}
+</div></div>
+{% endif %}
+{% if not can_edit %}<div class="alert alert-info"><i class="bi bi-eye"></i> You can view this {{ m.singular }} but your role doesn't allow editing it.</div>{% endif %}
+{% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+
+<form method="post" enctype="multipart/form-data" novalidate {% if can_edit %}data-guard{% endif %}>
+  {% csrf_token %}
+  <div class="row g-3">
+    <div class="col-12 {% if formset %}col-xxl-10{% else %}col-xl-9 col-xxl-8{% endif %}">
+      {% for heading, items in fieldsets %}
+        {% if items %}
+        {% if heading == "Advanced settings" %}
+        <details class="xv-card xv-form-section xv-advanced"{% for it in items %}{% if it.field.errors %} open{% endif %}{% endfor %}>
+          <summary class="xv-card-head"><h2><i class="bi bi-sliders"></i> Advanced settings</h2><span class="small text-muted">Web address, display order and icon. Filled in automatically.</span></summary>
+        {% else %}
+        <section class="xv-card xv-form-section">
+          <div class="xv-card-head"><h2>{{ heading }}</h2></div>
+        {% endif %}
+          <div class="xv-card-body">
+            {% for it in items %}
+              {% if it.readonly %}
+                <div class="xv-field{% if it.half %} xv-half{% endif %}"><div class="form-label fw-medium mb-1">{{ it.label|capfirst }}</div><div class="xv-readonly">{{ it.value }}</div></div>
+              {% else %}{% with f=it.field %}
+                {% if f.field.widget.input_type == "checkbox" %}
+                  <div class="xv-field is-check form-switch ps-0">{{ f }}<label class="form-check-label" for="{{ f.id_for_label }}">{{ f.label }}</label></div>
+                  {% if f.help_text %}<div class="form-text mt-n2">{{ f.help_text }}</div>{% endif %}
+                {% else %}
+                  <div class="xv-field{% if it.half %} xv-half{% endif %}">
+                    <label class="form-label" for="{{ f.id_for_label }}">{{ f.label }}{% if f.field.required %} <span class="text-danger" aria-hidden="true">*</span>{% endif %}</label>
+                    {% if f.field.widget.input_type == "file" %}
+                      <div class="xv-preview mb-2" id="preview-{{ f.html_name }}">{% if f.value and f.value.url %}<img src="{{ f.value.url }}" alt="Current image">{% endif %}</div>
+                    {% endif %}
+                    {{ f }}
+                    {% if f.name == "image" and f.value %}<div class="xv-preview mt-2"><img src="{% if f.value|slice:':4' != 'http' and f.value|slice:':1' != '/' %}/{% endif %}{{ f.value }}" alt="Current image" onerror="this.style.display='none'"></div>{% endif %}
+                    {% if f.help_text %}<div class="form-text">{{ f.help_text }}</div>{% endif %}
+                    {% for e in f.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+                  </div>
+                {% endif %}
+              {% endwith %}{% endif %}
+            {% endfor %}
+          </div>
+        {% if heading == "Advanced settings" %}</details>{% else %}</section>{% endif %}
+        {% endif %}
+      {% endfor %}
+
+      {% if formset %}
+        <section class="xv-card xv-form-section">
+          <div class="xv-card-head"><h2>{{ m.inline.label }}</h2></div>
+          <div class="xv-card-body d-block">
+            {% if m.inline.help %}<p class="text-secondary small">{{ m.inline.help }}</p>{% endif %}
+            {{ formset.management_form }}
+            {% if formset.non_form_errors %}<div class="alert alert-danger">{{ formset.non_form_errors }}</div>{% endif %}
+            {% for sub in formset %}
+              <div class="xv-inline-row">
+                {% for hidden in sub.hidden_fields %}{{ hidden }}{% endfor %}
+                <div class="row g-2">
+                  {% for f in sub.visible_fields %}
+                    {% if f.name == "DELETE" %}
+                      <div class="col-12 col-md-3 d-flex align-items-end"><div class="form-check"><input type="checkbox" name="{{ f.html_name }}" id="{{ f.id_for_label }}" class="form-check-input"{% if f.value %} checked{% endif %}><label class="form-check-label text-danger" for="{{ f.id_for_label }}">Remove</label></div></div>
+                    {% elif f.field.widget.input_type == "checkbox" %}
+                      <div class="col-6 col-md-3 d-flex align-items-end"><div class="form-check form-switch">{{ f }}<label class="form-check-label" for="{{ f.id_for_label }}">{{ f.label|capfirst }}</label></div></div>
+                    {% else %}
+                      <div class="col-12 {% if f.name == 'text' or f.name == 'extra' %}col-md-6{% else %}col-md-4{% endif %}">
+                        <label class="form-label small mb-1" for="{{ f.id_for_label }}">{{ f.label|capfirst }}</label>{{ f }}
+                        {% for e in f.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+                      </div>
+                    {% endif %}
+                  {% endfor %}
+                </div>
+              </div>
+            {% endfor %}
+            <p class="small text-secondary mt-2 mb-0">Need more rows? Save, and a new empty row appears.</p>
+          </div>
+        </section>
+      {% endif %}
+    </div>
+    {% if history %}
+    <aside class="col-12 col-xl-3 col-xxl-4">
+      <section class="xv-card xv-history">
+        <div class="xv-card-head"><h2><i class="bi bi-clock-history me-1"></i> History</h2><span class="text-muted small">{{ history|length }} version{{ history|length|pluralize }}</span></div>
+        <ol class="xv-timeline">
+          {% for r in history %}
+          <li>
+            <div class="xv-timeline-dot{% if forloop.first %} is-current{% endif %}"></div>
+            <div class="xv-timeline-body">
+              <div class="t">{{ r.summary|default:"Saved" }}</div>
+              <div class="meta">{{ r.user.get_full_name|default:r.username|default:"System" }} · <time title="{{ r.created_at|date:'d M Y, H:i' }}">{{ r.created_at|timesince }} ago</time></div>
+              {% if not forloop.first and can_edit %}
+              <button class="btn btn-sm btn-light border mt-1" type="submit" form="xvRestore{{ r.pk }}"
+                      data-confirm="Restore this version from {{ r.created_at|date:'d M Y, H:i' }}? The current version stays in the history." data-confirm-label="Restore"><i class="bi bi-arrow-counterclockwise"></i> Restore</button>
+              {% elif forloop.first %}<span class="badge rounded-pill text-bg-primary badge-status mt-1">Current</span>{% endif %}
+            </div>
+          </li>
+          {% endfor %}
+        </ol>
+      </section>
+    </aside>
+    {% endif %}
+  </div>
+
+  {% if can_edit %}
+  <div class="xv-sticky-actions">
+    {% if can_delete %}<a class="btn btn-outline-danger me-auto" href="{% url 'control:delete' m.key obj.pk %}"><i class="bi bi-trash"></i> Delete</a>{% endif %}
+    <a class="btn btn-light border" href="{% url 'control:list' m.key %}">Cancel</a>
+    {% if obj %}<button class="btn btn-outline-primary" type="submit" name="_continue" value="1">Save &amp; keep editing</button>{% endif %}
+    <button class="btn btn-primary" type="submit"><i class="bi bi-check2"></i> {% if obj %}Save{% else %}Create {{ m.singular }}{% endif %}</button>
+  </div>
+  {% endif %}
+</form>
+{% for r in history %}{% if not forloop.first %}<form id="xvRestore{{ r.pk }}" method="post" action="{% url 'control:restore' m.key obj.pk r.pk %}" class="d-none">{% csrf_token %}</form>{% endif %}{% endfor %}
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "academy/_base.html" %}{% load humanize %}
+{% block ac_title %}Checkout · {{ course.title }}{% endblock %}
+{% block toasts %}{% endblock %}
+{% block content %}
+{% url 'academy:course' course.slug as back %}
+{% include "academy/_top.html" with eyebrow="Secure checkout" heading=course.title sub="Complete your enrollment in two simple steps." %}
+<section class="ac-main"><div class="container ac-grid">
+  <div>
+  {% if free %}
+    <div class="form-card"><h2>Enroll for free</h2><p class="ac-muted">This course is free. Enroll now and start learning straight away.</p>
+      <form method="post" style="margin-top:22px">{% csrf_token %}<button class="btn btn--primary" type="submit"><span>Enroll now</span><i class="fa-solid fa-arrow-right"></i></button></form></div>
+  {% else %}
+    <div class="form-card">
+      <h2>1. Send your payment</h2>
+      <p class="ac-muted">Transfer <b style="color:var(--white)">Rs. {{ price|floatformat:0|intcomma }}</b> to one of the accounts below. Keep your receipt. You'll need the transaction ID.</p>
+      {% include "academy/_paydetails.html" %}
+    </div>
+    <div class="form-card" style="margin-top:22px">
+      <h2>2. Confirm your payment</h2>
+      <p class="ac-muted">Tell us how you paid. We'll match it to our account and unlock the course for you.</p>
+      {% include "partials/messages.html" %}
+      <form method="post" data-loading novalidate>{% csrf_token %}
+        <div class="form-grid">
+          {% include "academy/_field.html" with f=form.method %}
+          {% include "academy/_field.html" with f=form.payer_name %}
+          {% include "academy/_field.html" with f=form.transaction_id full=True %}
+          {% include "academy/_field.html" with f=form.note full=True %}
+        </div>
+        <div class="btn-row" style="margin-top:24px"><button class="btn btn--primary" type="submit"><span>Submit payment details</span><i class="fa-solid fa-paper-plane"></i></button>
+          <a class="btn btn--ghost" href="{{ back }}">Cancel</a></div>
+      </form>
+    </div>
+  {% endif %}
+  </div>
+  <aside class="ac-buy"><div class="ac-card">
+    <h3>Order summary</h3>
+    <div class="ac-summary">
+      <div><span>{{ course.title }}</span><span>Rs. {{ price|floatformat:0|intcomma }}</span></div>
+      <div><span>Access</span><span>{% if course.access_days %}{{ course.access_days }} days{% else %}Lifetime{% endif %}</span></div>
+      <div class="total"><span>Total</span><span>{% if price %}Rs. {{ price|floatformat:0|intcomma }}{% else %}Free{% endif %}</span></div>
+    </div>
+    {% if not free %}<h3 style="margin-top:26px">What happens next</h3>
+    <ol class="ac-steps"><li><span>We check the payment against our account, usually within a few working hours.</span></li><li><span>Your course unlocks automatically and appears in <b>My learning</b>.</span></li><li><span>We'll email you as soon as it's ready.</span></li></ol>{% endif %}
+  </div></aside>
+</div></section>
+{% endblock %}

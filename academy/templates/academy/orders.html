@@ -1,0 +1,21 @@
+{% extends "academy/_base.html" %}{% load humanize %}
+{% block ac_title %}Orders{% endblock %}
+{% block content %}
+{% include "academy/_top.html" with heading="Orders & payments" sub="Every course you've bought or enrolled in." %}
+<section class="ac-main"><div class="container">
+  {% if orders %}
+  <div class="ac-card" style="padding:18px 10px 6px"><table class="ac-table">
+    <thead><tr><th>Order</th><th>Course</th><th>Date</th><th>Amount</th><th>Status</th><th></th></tr></thead>
+    <tbody>{% for o in orders %}<tr>
+      <td><b>{{ o.reference }}</b></td><td>{{ o.course_title }}</td><td>{{ o.created_at|date:"j M Y" }}</td>
+      <td>{% if o.amount %}Rs. {{ o.amount|floatformat:0|intcomma }}{% else %}Free{% endif %}</td>
+      <td><span class="ac-chip {% if o.status == 'paid' %}ac-chip--ok{% elif o.status == 'pending' %}ac-chip--warn{% else %}ac-chip--bad{% endif %}">{% if o.status == 'paid' %}Paid{% elif o.status == 'pending' %}Checking payment{% else %}{{ o.get_status_display }}{% endif %}</span></td>
+      <td style="text-align:right"><a class="link-arrow" href="{% url 'academy:order' o.reference %}">Details <i class="fa-solid fa-arrow-right"></i></a></td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  <p class="ac-muted" style="margin-top:14px">Total paid: Rs. {{ total|floatformat:0|intcomma }}</p>
+  {% else %}
+  <div class="ac-empty"><i class="fa-solid fa-receipt"></i><h3>No orders yet</h3><p>When you enroll in a course it will show up here.</p></div>
+  {% endif %}
+</div></section>
+{% endblock %}

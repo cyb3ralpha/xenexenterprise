@@ -1,0 +1,69 @@
+{% extends "control/base.html" %}
+{% block content %}
+<div class="xv-page-head"><div><h1>Two-factor login</h1>
+  <p>Protect your account with a code from an authenticator app, as well as your password.</p></div>
+  <div class="xv-page-actions"><a class="btn btn-light border" href="{% url 'control:profile' %}"><i class="bi bi-arrow-left"></i> My profile</a></div>
+</div>
+
+{% if codes %}
+<div class="xv-card mb-3 border-warning">
+  <div class="xv-card-head"><h2><i class="bi bi-key me-1"></i> Your recovery codes</h2><button type="button" class="btn btn-sm btn-light border" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('xvCodes').innerText)"><i class="bi bi-clipboard"></i> Copy</button></div>
+  <div class="xv-card-body">
+    <p class="mb-3">Each code works once if you lose your phone. Store them somewhere safe (a password manager is ideal). <strong>They won't be shown again.</strong></p>
+    <pre id="xvCodes" class="xv-readonly mb-0" style="font-size:1rem;letter-spacing:.05em">{% for c in codes %}{{ c }}
+{% endfor %}</pre>
+  </div>
+</div>
+{% endif %}
+
+<div class="row g-3">
+{% if enabled %}
+  <div class="col-12 col-lg-7">
+    <div class="xv-card"><div class="xv-card-head"><h2>Status</h2><span class="badge rounded-pill text-bg-success badge-status">On</span></div>
+      <div class="xv-card-body">
+        <p class="mb-2">Two-factor login is on for <strong>{{ request.user.get_username }}</strong>. You'll be asked for a code each time you log in.</p>
+        <p class="text-secondary small mb-0">{{ codes_left }} unused recovery code{{ codes_left|pluralize }} left.</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-lg-5">
+    <form method="post" class="xv-card">{% csrf_token %}
+      <div class="xv-card-head"><h2>Change settings</h2></div>
+      <div class="xv-card-body d-grid gap-3">
+        <div class="xv-field"><label class="form-label" for="pw">Your password</label><input class="form-control" type="password" id="pw" name="password" autocomplete="current-password" required></div>
+        <div class="xv-field"><label class="form-label" for="cd">Current code from your app</label><input class="form-control" id="cd" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></div>
+        <div class="d-flex flex-wrap gap-2">
+          <button class="btn btn-light border" type="submit" name="action" value="regenerate"><i class="bi bi-arrow-repeat"></i> New recovery codes</button>
+          <button class="btn btn-outline-danger" type="submit" name="action" value="disable" data-confirm="Turn off two-factor login? Your account will only be protected by your password." data-confirm-style="btn-danger" data-confirm-label="Turn off">Turn off</button>
+        </div>
+      </div>
+    </form>
+  </div>
+{% else %}
+  <div class="col-12 col-lg-7">
+    <form method="post" class="xv-card">{% csrf_token %}<input type="hidden" name="action" value="enable">
+      <div class="xv-card-head"><h2>Set up in 3 steps</h2><span class="badge rounded-pill text-bg-secondary badge-status">Off</span></div>
+      <div class="xv-card-body">
+        <ol class="mb-3 ps-3">
+          <li class="mb-2">Install an authenticator app on your phone (Google Authenticator, Microsoft Authenticator, 1Password or Authy).</li>
+          <li class="mb-2">In the app, add an account and scan this QR code. Can't scan? Type in the key below.</li>
+          <li>Enter the 6-digit code the app shows, then press <strong>Turn on</strong>.</li>
+        </ol>
+        <div class="d-flex flex-wrap gap-4 align-items-center mb-3">
+          {% if qr %}<div class="rounded border p-1 bg-white" style="line-height:0">{{ qr|safe }}</div>{% endif %}
+          <div><div class="form-label mb-1">Setup key</div><code class="fs-6" style="letter-spacing:.06em">{{ secret }}</code></div>
+        </div>
+        <div class="d-flex flex-wrap gap-2 align-items-end">
+          <div class="xv-field" style="max-width:220px"><label class="form-label" for="code">6-digit code</label>
+            <input class="form-control" id="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></div>
+          <button class="btn btn-primary" type="submit"><i class="bi bi-shield-check"></i> Turn on</button>
+        </div>
+      </div>
+    </form>
+  </div>
+  <div class="col-12 col-lg-5">
+    <div class="xv-guide"><i class="bi bi-info-circle me-1"></i> Two-factor login stops someone who learns your password from getting into the dashboard. It's strongly recommended for Super Administrators.</div>
+  </div>
+{% endif %}
+</div>
+{% endblock %}

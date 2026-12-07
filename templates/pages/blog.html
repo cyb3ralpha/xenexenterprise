@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Our Blog{% if page_obj.number > 1 %} (page {{ page_obj.number }}){% endif %} - Xenex{% endblock %}
+{% block description %}Stay updated with the latest insights, tutorials, and case studies from Xenex.{% endblock %}
+{% block keywords %}Blog, Insights, Tutorials, Case Studies, Xenex{% endblock %}
+{% block content %}
+{% include "partials/page_hero.html" with crumb="Blog" eyebrow="Insights" ptitle="Our Blog" sub="The latest insights, tutorials and case studies from our team of experts." %}
+
+<section class="section">
+  <div class="container">
+    {% if page_obj.object_list %}
+    <div class="grid grid--3">{% for post in page_obj %}{% include "partials/post_card.html" %}{% endfor %}</div>
+    {% if page_obj.paginator.num_pages > 1 %}
+    <nav class="pager" aria-label="Blog pages">
+      {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}" aria-label="Previous page"><i class="fa-solid fa-arrow-left"></i></a>{% endif %}
+      {% for i in page_obj.paginator.page_range %}{% if i == page_obj.number %}<span class="is-current" aria-current="page">{{ i }}</span>{% else %}<a href="?page={{ i }}">{{ i }}</a>{% endif %}{% endfor %}
+      {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}" aria-label="Next page"><i class="fa-solid fa-arrow-right"></i></a>{% endif %}
+    </nav>
+    {% endif %}
+    {% else %}
+    <div class="empty reveal"><span class="empty__icon"><i class="fa-regular fa-newspaper"></i></span><h3>No blog posts yet</h3><p>Check back soon, or <a href="{% url 'newsletter' %}">subscribe</a> to get new posts by email.</p></div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="cta-band"><div class="container"><div class="cta-band__inner">
+  <span class="eyebrow">Stay updated</span>
+  <h2 data-split>Never miss an update from Xenex.</h2>
+  <div class="reveal"><p>Subscribe to our newsletter for new posts, courses and company news.</p>
+    <div class="btn-row"><a class="btn btn--primary" href="{% url 'newsletter' %}#subscribe"><span>Subscribe now</span><i class="fa-solid fa-arrow-right"></i></a></div>
+  </div>
+</div></div></section>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Page Not Found - Xenex{% endblock %}
+{% block content %}
+<section class="hero" style="min-height:100vh">
+  <span class="fx fx-grid" aria-hidden="true"></span><span class="fx fx-vignette" aria-hidden="true"></span>
+  <span class="fx fx-orb fx-orb--a" aria-hidden="true"></span><span class="fx fx-scan" aria-hidden="true"></span>
+  <div class="container hero__inner error-page">
+    <div class="code" data-in>404</div>
+    <h1 data-in style="--d:.15;font-size:clamp(28px,4vw,48px)">Page Not Found</h1>
+    <p data-in style="--d:.3;max-width:520px;margin:0 auto 32px">The page you're looking for doesn't exist or has been moved. Let us get you back on track.</p>
+    <div class="btn-row is-center" data-in style="--d:.45"><a class="btn btn--primary" href="{% url 'home' %}"><span>Back to home</span></a><a class="btn btn--ghost" href="{% url 'services' %}"><span>Our services</span></a></div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "academy/_base.html" %}{% load humanize xenex_extras %}
+{% block ac_title %}{{ course.title }}{% endblock %}
+{% block robots %}index,follow{% endblock %}
+{% block description %}{{ course.description|truncatechars:160 }}{% endblock %}
+{% block content %}
+<section class="ac-top"><div class="container ac-hero-course">
+  <div>
+    <span class="ac-eyebrow"><i class="fa-solid fa-graduation-cap"></i>{% if owned %}Your course{% else %}Xenex Academy course{% endif %}</span>
+    <h1>{{ course.title }}</h1>
+    <p>{{ course.description|truncatechars:260 }}</p>
+    <div class="ac-course__meta" style="margin-top:18px;font-size:13.5px">
+      {% if course.level %}<span><i class="fa-solid fa-signal"></i>{{ course.get_level_display }}</span>{% endif %}
+      <span><i class="fa-solid fa-play"></i>{{ data.total }} lesson{{ data.total|pluralize }}</span>
+      {% if data.minutes %}<span><i class="fa-regular fa-clock"></i>{{ data.minutes|hm }} total</span>{% endif %}
+      {% if course.instructor %}<span><i class="fa-solid fa-chalkboard-user"></i>{{ course.instructor }}</span>{% endif %}
+    </div>
+  </div>
+  {% if user.is_authenticated %}<nav class="ac-tabs" style="justify-content:flex-end" aria-label="Academy"><a href="{% url 'academy:dashboard' %}"><i class="fa-solid fa-arrow-left"></i>My learning</a></nav>{% endif %}
+</div></section>
+
+<section class="ac-main"><div class="container ac-grid">
+  <div>
+    {% with outcomes=course.outcome_list %}{% if outcomes %}
+    <div class="ac-card" style="margin-bottom:28px"><h3>What you'll learn</h3>
+      <ul class="ac-outcomes">{% for o in outcomes %}<li><i class="fa-solid fa-check"></i>{{ o }}</li>{% endfor %}</ul></div>
+    {% endif %}{% endwith %}
+    <div class="ac-section-title" style="margin-top:0"><h2>Course curriculum</h2><span class="ac-muted">{{ data.sections|length }} section{{ data.sections|length|pluralize }} · {{ data.total }} lessons</span></div>
+    {% include "academy/_curriculum.html" with open_all=True %}
+    <div class="ac-card" style="margin-top:28px"><h3>About this course</h3><div class="ac-muted" style="font-size:14.5px;line-height:1.75">{{ course.description|linebreaks }}</div></div>
+  </div>
+
+  <aside class="ac-buy"><div class="ac-card">
+    {% if owned %}
+      <div class="ac-ring" style="--p:{{ data.percent }}"><b>{{ data.percent }}%</b></div>
+      <p class="ac-muted" style="text-align:center">{{ data.done }} of {{ data.total }} lessons completed</p>
+      {% if next_lesson %}<a class="btn btn--primary" style="width:100%;margin-top:18px" href="{{ next_lesson.get_url }}"><span>{% if data.done %}Continue learning{% else %}Start the course{% endif %}</span><i class="fa-solid fa-play"></i></a>{% endif %}
+      {% if certificate %}<a class="btn btn--ghost" style="width:100%;margin-top:10px" href="{{ certificate.get_url }}"><i class="fa-solid fa-award"></i><span>View certificate</span></a>{% endif %}
+    {% else %}
+      <div class="ac-price">{% if course.academy_price %}Rs. {{ course.academy_price|floatformat:0|intcomma }}{% else %}Free{% endif %}</div>
+      <p class="ac-muted" style="margin-top:4px">One-time payment · {% if course.access_days %}{{ course.access_days }} days of access{% else %}lifetime access{% endif %}</p>
+      {% if pending %}
+        <div class="alert alert--success" style="margin:18px 0 0"><i class="fa-regular fa-clock"></i><div>Your order <b>{{ pending.reference }}</b> is waiting for payment confirmation. <a class="ac-link" href="{% url 'academy:order' pending.reference %}">View order</a></div></div>
+      {% elif course.is_open %}
+        <a class="btn btn--primary" style="width:100%;margin-top:18px" href="{% url 'academy:checkout' course.slug %}"><span>{% if course.academy_price %}Buy this course{% else %}Enroll for free{% endif %}</span><i class="fa-solid fa-arrow-right"></i></a>
+        {% if not user.is_authenticated %}<p class="ac-muted" style="font-size:12.5px;margin-top:10px;text-align:center">Already enrolled? <a class="ac-link" href="{% url 'academy:login' %}?next={{ request.path|urlencode }}">Sign in</a></p>{% endif %}
+      {% else %}
+        <div class="xnote" style="margin-top:18px"><i class="fa-solid fa-circle-info"></i><span>New enrollments are closed for now. <a href="{% url 'contact' %}?enroll={{ course.slug }}">Ask about the next intake</a>.</span></div>
+      {% endif %}
+      <ul class="ac-list">
+        <li><i class="fa-solid fa-play"></i>{{ data.total }} on-demand lessons</li>
+        <li><i class="fa-solid fa-mobile-screen"></i>Watch on phone, tablet or laptop</li>
+        <li><i class="fa-solid fa-chart-line"></i>Progress tracking</li>
+        <li><i class="fa-solid fa-award"></i>Certificate of completion</li>
+        <li><i class="fa-solid fa-headset"></i>Support from the Xenex team</li>
+      </ul>
+    {% endif %}
+  </div></aside>
+</div></section>
+{% endblock %}

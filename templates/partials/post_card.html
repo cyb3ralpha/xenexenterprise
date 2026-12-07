@@ -1,0 +1,12 @@
+<article class="ecard reveal">
+  <a class="ecard__media" href="{{ post.get_url }}" tabindex="-1" aria-hidden="true">
+    {% if post.featured_image %}<div class="media"><img src="{{ post.featured_image.url }}" alt="{{ post.title }}" loading="lazy"></div>{% else %}<div class="media media--ph" aria-hidden="true"><i class="fa-solid fa-newspaper"></i></div>{% endif %}
+    <span class="ecard__date"><b>{{ post.published_at|date:"d" }}</b>{{ post.published_at|date:"M" }}</span><span class="ecard__cat">Blog</span>
+  </a>
+  <div class="ecard__body">
+    <div class="ecard__meta"><span><i class="fa-regular fa-calendar"></i> {{ post.published_at|date:"M j, Y" }}</span><span><i class="fa-regular fa-clock"></i> {{ post.read_minutes }} min read</span></div>
+    <h3><a href="{{ post.get_url }}">{{ post.title }}</a></h3>
+    <p>{{ post.summary }}</p>
+    <div class="ecard__foot"><span class="reg reg--open">{{ post.author }}</span><a class="link-arrow" href="{{ post.get_url }}">Read more <i class="fa-solid fa-arrow-right"></i></a></div>
+  </div>
+</article>

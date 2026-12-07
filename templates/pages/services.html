@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Our Services - Xenex{% endblock %}
+{% block description %}Xenex provides AI, Cyber Security, Web Development, Digital Marketing, and Business Consulting services.{% endblock %}
+{% block content %}
+{% include "partials/page_hero.html" with crumb="Services" eyebrow="What we do" ptitle="Our Services" sub="Secure, scalable technology for growing businesses: AI, cyber security, web platforms and digital growth, delivered by one accountable team." %}
+
+<section class="section">
+  <div class="container">
+    {% if services %}
+    <div class="igrid">
+      {% for s in services %}
+      <a class="icard reveal" style="--i:{{ forloop.counter0|divisibleby:3|yesno:'0,' }}" href="{{ s.get_url }}">
+        <span class="icard__go" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+        <span class="icard__num">{{ forloop.counter|stringformat:"02d" }} &middot; {{ s.category|default:"General" }}</span>
+        <i class="fa-solid {{ s.icon_class }} icard__icon" aria-hidden="true"></i>
+        <h3>{{ s.name }}</h3>
+        <p>{{ s.description }}</p>
+        {% if s.is_featured %}<span class="status status--open">Featured</span>{% endif %}
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty reveal"><span class="empty__icon"><i class="fa-regular fa-folder-open"></i></span><h3>Our services are being updated</h3><p>Please <a href="{% url 'contact' %}">contact us</a> to discuss your project.</p></div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section section--alt">
+  <div class="container split split--center">
+    <div>
+      <span class="kicker">How it works</span>
+      <h2 data-split>From discovery <em>to deployment.</em></h2>
+      <p class="lede reveal">Every project follows a clear process, so you always know what happens next and what it costs.</p>
+    </div>
+    <ol class="steps reveal">
+      <li><div><b>Discover</b><span>We understand your goals, users and constraints.</span></div></li>
+      <li><div><b>Design &amp; develop</b><span>We plan the architecture and build in agile sprints.</span></div></li>
+      <li><div><b>Deploy &amp; scale</b><span>We launch, support and keep improving your solution.</span></div></li>
+    </ol>
+  </div>
+</section>
+
+{% include "partials/cta_band.html" %}
+{% endblock %}

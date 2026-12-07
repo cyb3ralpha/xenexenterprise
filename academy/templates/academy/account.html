@@ -1,0 +1,15 @@
+{% extends "academy/_base.html" %}
+{% block ac_title %}Account{% endblock %}
+{% block content %}
+{% include "academy/_top.html" with heading="Account settings" sub=user.email %}
+<section class="ac-main"><div class="container ac-grid" style="grid-template-columns:1fr 1fr">
+  <div class="form-card"><h2>Your details</h2><p class="ac-muted">Your name is printed on your certificates exactly as written here.</p>
+    <form method="post" novalidate>{% csrf_token %}<input type="hidden" name="form" value="profile">
+      <div class="form-grid">{% include "academy/_field.html" with f=pform.full_name full=True %}{% include "academy/_field.html" with f=pform.phone %}{% include "academy/_field.html" with f=pform.city %}</div>
+      <div class="btn-row" style="margin-top:22px"><button class="btn btn--primary" type="submit">Save details</button></div></form></div>
+  <div class="form-card"><h2>Change password</h2><p class="ac-muted">Use at least 10 characters.</p>
+    <form method="post" novalidate>{% csrf_token %}<input type="hidden" name="form" value="password">
+      <div class="form-grid" style="grid-template-columns:1fr">{% include "academy/_field.html" with f=pwform.old_password %}{% include "academy/_field.html" with f=pwform.new_password1 %}{% include "academy/_field.html" with f=pwform.new_password2 %}</div>
+      <div class="btn-row" style="margin-top:22px"><button class="btn btn--primary" type="submit">Update password</button></div></form></div>
+</div></section>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Enroll in {{ course.title|default:"a Course" }} - Xenex{% endblock %}
+{% block description %}Enroll in a Xenex training course. Fill in your details and our team will contact you within 24 hours.{% endblock %}
+{% block toasts %}{% endblock %}
+{% block content %}
+{% url 'courses' as courses_url %}
+{% include "partials/page_hero.html" with parent="Courses" parent_url=courses_url crumb="Enroll" eyebrow="Course enrollment" ptitle=course.title|default:"Course Enrollment" sub="Fill in your details to start your learning journey. Our team will contact you within 24 hours." %}
+
+<section class="section"><div class="container" style="max-width:920px">
+  {% if done %}
+    <div class="form-card success-box reveal">
+      <div class="success-box__icon"><i class="fa-solid fa-check"></i></div>
+      <h2>Enrollment Submitted Successfully!</h2>
+      <p>Thank you, <strong>{{ done.name }}</strong>. Your enrollment request for <strong>{{ done.course }}</strong> has been submitted. Keep your reference number:</p>
+      <div class="ref">{{ done.reference }}</div>
+      <p style="color:var(--muted)">Our team will contact you within 24 hours.</p>
+      <div class="btn-row is-center"><a class="btn btn--primary" href="{% url 'courses' %}"><span>Browse more courses</span></a><a class="btn btn--ghost" href="{{ request.path }}"><span>Enroll again</span></a></div>
+    </div>
+  {% elif not courses %}
+    <div class="empty reveal"><span class="empty__icon"><i class="fa-solid fa-graduation-cap"></i></span><h3>No courses are open for enrollment right now</h3><p>Please <a href="{% url 'contact' %}">contact us</a> or check back soon.</p></div>
+  {% else %}
+  <div class="form-card reveal">
+    <h2>Course Enrollment</h2>
+    <p style="color:var(--muted);margin-bottom:8px">Fields marked <b style="color:var(--blue-2)">*</b> are required.</p>
+    {% include "partials/messages.html" %}
+    <form method="post" data-loading novalidate>{% csrf_token %}{% include "partials/honeypot.html" %}
+      <div class="form-grid">
+        <div class="field field--full{% if form.course.errors %} has-error{% endif %}"><label for="id_course">Course <b>*</b></label>
+          <select id="id_course" name="course" required><option value="">Select a course</option>
+            {% for c in courses %}<option value="{{ c.pk }}"{% if form.course.value|stringformat:"s" == c.pk|stringformat:"s" %} selected{% endif %}>{{ c.title }}</option>{% endfor %}
+          </select>{% for e in form.course.errors %}<span class="err">{{ e }}</span>{% endfor %}</div>
+
+        <div class="field{% if form.full_name.errors %} has-error{% endif %}"><label for="id_full_name">Full Name <b>*</b></label><input id="id_full_name" type="text" name="full_name" value="{{ form.full_name.value|default:'' }}" required maxlength="150" autocomplete="name" placeholder="Your full name">{% for e in form.full_name.errors %}<span class="err">{{ e }}</span>{% endfor %}</div>
+        <div class="field"><label for="id_father_name">Father / Guardian Name</label><input id="id_father_name" type="text" name="father_name" value="{{ form.father_name.value|default:'' }}" maxlength="150"></div>
+        <div class="field{% if form.email.errors %} has-error{% endif %}"><label for="id_email">Email Address <b>*</b></label><input id="id_email" type="email" name="email" value="{{ form.email.value|default:'' }}" required maxlength="190" autocomplete="email" placeholder="you@domain.com">{% for e in form.email.errors %}<span class="err">{{ e }}</span>{% endfor %}</div>
+        <div class="field{% if form.phone.errors %} has-error{% endif %}"><label for="id_phone">Phone Number <b>*</b></label><input id="id_phone" type="tel" name="phone" value="{{ form.phone.value|default:'' }}" required maxlength="40" autocomplete="tel" placeholder="+92 300 1234567">{% for e in form.phone.errors %}<span class="err">{{ e }}</span>{% endfor %}</div>
+        <div class="field{% if form.whatsapp.errors %} has-error{% endif %}"><label for="id_whatsapp">WhatsApp Number</label><input id="id_whatsapp" type="tel" name="whatsapp" value="{{ form.whatsapp.value|default:'' }}" maxlength="40" placeholder="If different from phone">{% for e in form.whatsapp.errors %}<span class="err">{{ e }}</span>{% endfor %}</div>
+        <div class="field"><label for="id_city">City</label><input id="id_city" type="text" name="city" value="{{ form.city.value|default:'' }}" maxlength="100" autocomplete="address-level2"></div>
+        <div class="field"><label for="id_education">Education / Qualification</label><input id="id_education" type="text" name="education" value="{{ form.education.value|default:'' }}" maxlength="190" placeholder="e.g. BS Computer Science"></div>
+        <div class="field"><label for="id_experience">Previous Experience</label><select id="id_experience" name="experience"><option value="">Select your level…</option>{% for value, label in form.fields.experience.choices %}{% if value %}<option value="{{ value }}"{% if form.experience.value == value %} selected{% endif %}>{{ label }}</option>{% endif %}{% endfor %}</select></div>
+        <div class="field field--full"><span class="lab">Preferred Learning Mode</span><div class="checks">{% for value, label in form.fields.learning_mode.choices %}{% if value %}<label class="check"><input type="radio" name="learning_mode" value="{{ value }}"{% if form.learning_mode.value == value %} checked{% endif %}>{{ label }}</label>{% endif %}{% endfor %}</div></div>
+        <div class="field field--full{% if form.reason.errors %} has-error{% endif %}"><label for="id_reason">Why do you want to join this course? <b>*</b></label><textarea id="id_reason" name="reason" required maxlength="3000" placeholder="Tell us why you're interested in this course...">{{ form.reason.value|default:'' }}</textarea>{% for e in form.reason.errors %}<span class="err">{{ e }}</span>{% endfor %}</div>
+        <div class="field field--full"><label for="id_message">Additional Message</label><textarea id="id_message" name="message" maxlength="3000" style="min-height:100px">{{ form.message.value|default:'' }}</textarea></div>
+      </div>
+      <div class="btn-row" style="margin-top:24px"><button class="btn btn--primary" type="submit"><span>Submit Enrollment</span><i class="fa-solid fa-paper-plane"></i></button><span class="hint"><i class="fa-solid fa-lock"></i> Your information is secure. See our <a href="{% url 'privacy' %}" style="color:var(--blue-2)">Privacy Policy</a>.</span></div>
+    </form>
+  </div>
+  {% endif %}
+</div></section>
+{% endblock %}

@@ -1,0 +1,278 @@
+[
+ {
+  "model": "core.service",
+  "pk": 1,
+  "fields": {
+   "name": "Web Development",
+   "slug": "web-development",
+   "category": "Development",
+   "icon": "fa-code",
+   "description": "Fast, secure and responsive websites and web applications built around your business goals.",
+   "details": "We design and build websites, portals and web applications that load fast, rank well and are easy for your team to manage.\nFrom company websites to custom business platforms, every project is built with clean code, security best practices and room to grow.",
+   "features": "Custom websites and web applications\nResponsive design for every screen size\nContent management and admin dashboards\nAPI development and third-party integrations\nPerformance and SEO optimization",
+   "technologies": "HTML, CSS, JavaScript\nPython & Django\nPHP & Laravel\nReact\nPostgreSQL & MySQL",
+   "is_featured": true,
+   "sort_order": 1,
+   "status": "published",
+   "created_at": "2026-12-01T00:00:00Z",
+   "updated_at": "2026-12-01T00:00:00Z"
+  }
+ },
+ {
+  "model": "core.service",
+  "pk": 2,
+  "fields": {
+   "name": "App Development",
+   "slug": "app-development",
+   "category": "Development",
+   "icon": "fa-mobile-screen-button",
+   "description": "Mobile apps for Android and iOS that your customers enjoy using.",
+   "details": "We plan, design and develop mobile applications that solve real problems for your users, from the first prototype to the app store release and ongoing updates.",
+   "features": "Android and iOS apps\nCross-platform development\nApp UI/UX design\nBackend APIs and push notifications\nApp store publishing and maintenance",
+   "technologies": "Flutter\nReact Native\nKotlin\nSwift\nFirebase",
+   "is_featured": false,
+   "sort_order": 2,
+   "status": "published",
+   "created_at": "2026-12-01T00:00:00Z",
+   "updated_at": "2026-12-01T00:00:00Z"
+  }
+ },
+ {
+  "model": "core.service",
+  "pk": 3,
+  "fields": {
+   "name": "Artificial Intelligence & Machine Learning",
+   "slug": "ai-machine-learning",
+   "category": "Technology",
+   "icon": "fa-brain",
+   "description": "Build intelligent products, automation systems, and AI-powered workflows.",
+   "details": "We help businesses put AI to practical use: automating repetitive work, finding patterns in data and adding intelligent features to products.\nWe start with a clear business problem and choose the simplest approach that delivers measurable results.",
+   "features": "AI strategy and use-case discovery\nChatbots and virtual assistants\nPredictive analytics and forecasting\nDocument and image processing\nWorkflow automation",
+   "technologies": "Python\nTensorFlow & PyTorch\nScikit-learn\nLLM APIs\nPandas",
+   "is_featured": true,
+   "sort_order": 3,
+   "status": "published",
+   "created_at": "2026-12-01T00:00:00Z",
+   "updated_at": "2026-12-01T00:00:00Z"
+  }
+ },
+ {
+  "model": "core.service",
+  "pk": 4,
+  "fields": {
+   "name": "Cybersecurity",
+   "slug": "cybersecurity",
+   "category": "Security",
+   "icon": "fa-shield-halved",
+   "description": "Strengthen digital environments with security-minded architecture and practices.",
+   "details": "We help organizations find and fix security weaknesses before attackers do, and build security into systems from the start.",
+   "features": "Security audits and risk assessments\nVulnerability assessment and penetration testing\nSecure architecture reviews\nSecurity awareness training\nIncident response planning",
+   "technologies": "OWASP methodology\nBurp Suite\nNmap\nWireshark\nSIEM tools",
+   "is_featured": true,
+   "sort_order": 4,
+   "status": "published",
+   "created_at": "2026-12-01T00:00:00Z",
+   "updated_at": "2026-12-01T00:00:00Z"
+  }
+ },
+ {
+  "model": "core.service",
+  "pk": 5,
+  "fields": {
+   "name": "Digital Marketing",
+   "slug": "digital-marketing",
+   "category": "Marketing",
+   "icon": "fa-bullhorn",
+   "description": "Grow your brand online with data-driven marketing that reaches the right audience.",
+   "details": "We plan and run digital marketing campaigns that bring measurable growth: more visibility, more qualified leads and a stronger brand.",
+   "features": "Search engine optimization (SEO)\nSocial media marketing\nContent marketing\nPaid advertising campaigns\nAnalytics and reporting",
+   "technologies": "Google Analytics\nGoogle Ads\nMeta Business Suite\nSEO tools\nEmail marketing platforms",
+   "is_featured": true,
+   "sort_order": 5,
+   "status": "published",
+   "created_at": "2026-12-01T00:00:00Z",
+   "updated_at": "2026-12-01T00:00:00Z"
+  }
+ },
+ {
+  "model": "core.service",
+  "pk": 6,
+  "fields": {
+   "name": "Graphic Designing",
+   "slug": "graphic-designing",
+   "category": "Design",
+   "icon": "fa-pen-fancy",
+   "description": "Visual identities and designs that make your brand memorable.",
+   "details": "From logos to complete brand identities and marketing material, we create designs that communicate clearly and look professional everywhere.",
+   "features": "Logo and brand identity design\nSocial media creatives\nMarketing and print material\nPresentation design\nBrand guidelines",
+   "technologies": "Adobe Photoshop\nAdobe Illustrator\nFigma\nCanva",
+   "is_featured": false,
+   "sort_order": 6,
+   "status": "published",
+   "created_at": "2026-12-01T00:00:00Z",
+   "updated_at": "2026-12-01T00:00:00Z"
+  }
+ },
+ {
+  "model": "core.service",
+  "pk": 7,
+  "fields": {
+   "name": "UI/UX Design",
+   "slug": "ui-ux-design",
+   "category": "Design",
+   "icon": "fa-paintbrush",
+   "description": "User-centered interfaces that are simple, accessible and a pleasure to use.",
+   "details": "We research how your users think and work, then design interfaces that make your product easy to understand and use.",
+   "features": "User research and personas\nWireframes and interactive prototypes\nUser interface design\nUsability testing\nDesign systems",
+   "technologies": "Figma\nAdobe XD\nMiro",
+   "is_featured": true,
+   "sort_order": 7,
+   "status": "published",
+   "created_at": "2026-12-01T00:00:00Z",
+   "updated_at": "2026-12-01T00:00:00Z"
+  }
+ },
+ {
+  "model": "core.service",
+  "pk": 8,
+  "fields": {
+   "name": "Software Development",
+   "slug": "software-development",
+   "category": "Development",
+   "icon": "fa-laptop-code",
+   "description": "Develop custom web applications, APIs, and business platforms.",
+   "details": "We build custom software that fits the way your business works: internal tools, management systems and platforms that replace spreadsheets and manual processes.",
+   "features": "Custom business software\nERP and CRM solutions\nAPI design and integrations\nCloud deployment\nMaintenance and support",
+   "technologies": "Python\nJavaScript & TypeScript\nPostgreSQL\nDocker\nCloud platforms",
+   "is_featured": true,
+   "sort_order": 8,
+   "status": "published",
+   "created_at": "2026-12-01T00:00:00Z",
+   "updated_at": "2026-12-01T00:00:00Z"
+  }
+ },
+ {
+  "model": "core.course",
+  "pk": 1,
+  "fields": {
+   "title": "Course 6: Teaching",
+   "slug": "course-6-teaching",
+   "description": "Comprehensive teaching methodology course covering modern educational technologies, AI integration, gamification, and active participation strategies.",
+   "modules": "Role of teacher\nDigital technologies\nDigital resources\nArtificial intelligence\nGamification\nActive participation",
+   "duration": "6 Weeks",
+   "target_audience": "FSc Students",
+   "price_full": "15000",
+   "price_per_lesson": "5000",
+   "sort_order": 1,
+   "status": "active",
+   "created_at": "2026-12-01T00:00:00Z",
+   "updated_at": "2026-12-01T00:00:00Z"
+  }
+ },
+ {
+  "model": "core.course",
+  "pk": 2,
+  "fields": {
+   "title": "AI & Machine Learning Fundamentals",
+   "slug": "ai-machine-learning-fundamentals",
+   "description": "Learn the fundamentals of AI and Machine Learning with hands-on projects and real-world applications.",
+   "modules": "Introduction to AI\nPython for ML\nSupervised Learning\nUnsupervised Learning\nNeural Networks\nDeep Learning",
+   "duration": "8 Weeks",
+   "target_audience": "Professionals",
+   "price_full": "25000",
+   "price_per_lesson": "8000",
+   "sort_order": 2,
+   "status": "active",
+   "created_at": "2026-12-01T00:00:00Z",
+   "updated_at": "2026-12-01T00:00:00Z"
+  }
+ },
+ {
+  "model": "core.course",
+  "pk": 3,
+  "fields": {
+   "title": "Cyber Security Essentials",
+   "slug": "cyber-security-essentials",
+   "description": "Master the essentials of cyber security including network security, ethical hacking, and risk management.",
+   "modules": "Network Security\nEthical Hacking\nRisk Management\nSecurity Auditing\nIncident Response",
+   "duration": "6 Weeks",
+   "target_audience": "Students & Professionals",
+   "price_full": "20000",
+   "price_per_lesson": "6000",
+   "sort_order": 3,
+   "status": "active",
+   "created_at": "2026-12-01T00:00:00Z",
+   "updated_at": "2026-12-01T00:00:00Z"
+  }
+ },
+ {
+  "model": "core.course",
+  "pk": 4,
+  "fields": {
+   "title": "Web Development Bootcamp",
+   "slug": "web-development-bootcamp",
+   "description": "Full-stack web development bootcamp covering HTML, CSS, JavaScript, Python, and modern frameworks.",
+   "modules": "HTML & CSS\nJavaScript\nPython & Django\nReact.js\nAPIs\nDatabase Management",
+   "duration": "10 Weeks",
+   "target_audience": "Beginners",
+   "price_full": "30000",
+   "price_per_lesson": "9000",
+   "sort_order": 4,
+   "status": "active",
+   "created_at": "2026-12-01T00:00:00Z",
+   "updated_at": "2026-12-01T00:00:00Z"
+  }
+ },
+ {
+  "model": "core.course",
+  "pk": 5,
+  "fields": {
+   "title": "Digital Marketing Masterclass",
+   "slug": "digital-marketing-masterclass",
+   "description": "Master digital marketing strategies including SEO, social media, content marketing, and analytics.",
+   "modules": "SEO\nSocial Media Marketing\nContent Marketing\nEmail Marketing\nAnalytics\nPaid Advertising",
+   "duration": "6 Weeks",
+   "target_audience": "Marketers",
+   "price_full": "18000",
+   "price_per_lesson": "5500",
+   "sort_order": 5,
+   "status": "active",
+   "created_at": "2026-12-01T00:00:00Z",
+   "updated_at": "2026-12-01T00:00:00Z"
+  }
+ },
+ {
+  "model": "core.course",
+  "pk": 6,
+  "fields": {
+   "title": "Python Programming",
+   "slug": "python-programming",
+   "description": "Learn Python programming from basics to advanced with real-world projects and automation.",
+   "modules": "Python Basics\nData Structures\nOOP\nWeb Scraping\nAutomation\nData Analysis",
+   "duration": "8 Weeks",
+   "target_audience": "Beginners",
+   "price_full": "22000",
+   "price_per_lesson": "7000",
+   "sort_order": 6,
+   "status": "active",
+   "created_at": "2026-12-01T00:00:00Z",
+   "updated_at": "2026-12-01T00:00:00Z"
+  }
+ },
+ {
+  "model": "core.blogpost",
+  "pk": 1,
+  "fields": {
+   "title": "Welcome to the Xenex Blog",
+   "slug": "welcome-to-the-xenex-blog",
+   "excerpt": "Insights, tutorials and case studies from the Xenex team on AI, cyber security, web development and digital marketing.",
+   "body": "<p>Welcome to the Xenex blog! This is where our team shares practical insights from the projects we build and the courses we teach.</p>\n<h2>What you will find here</h2>\n<ul>\n<li>Tutorials on web development, AI and cyber security</li>\n<li>Lessons learned from real client projects</li>\n<li>News about our services, courses and events</li>\n</ul>\n<p>Want new posts in your inbox? <a href=\"/newsletter/\">Subscribe to our newsletter</a>.</p>",
+   "featured_image": "",
+   "author": "Xenex Team",
+   "status": "published",
+   "published_at": "2026-12-01T00:00:00Z",
+   "created_at": "2026-12-01T00:00:00Z",
+   "updated_at": "2026-12-01T00:00:00Z"
+  }
+ }
+]

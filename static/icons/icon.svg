@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -14 196 196" fill="none">
+  <title>Xenex Enterprise</title>
+  <defs>
+    <clipPath id="c"><rect x="-6" y="0" width="196" height="168"/></clipPath>
+    <mask id="g" maskUnits="userSpaceOnUse" x="-6" y="-14" width="196" height="196"><rect x="-6" y="-14" width="196" height="196" fill="#fff"/><circle cx="91.5" cy="13.5" r="100" fill="#000"/></mask>
+  </defs>
+  <g clip-path="url(#c)" stroke-width="36">
+    <path mask="url(#g)" stroke="#FD5F00" d="M65.1 86.2 A70 70 0 0 0 54 212.6"/>
+    <path stroke="#7F00D9" d="M107.1 84.4 A70 70 0 0 1 124 212.6"/>
+    <path stroke="#7F00D9" d="M27.8 -20 A72 72 0 1 0 155.2 -20"/>
+  </g>
+</svg>

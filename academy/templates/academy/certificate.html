@@ -1,0 +1,30 @@
+{% extends "academy/_base.html" %}{% load static %}
+{% block ac_title %}Certificate {{ cert.code }}{% endblock %}
+{% block description %}{{ cert.student_name }} completed {{ cert.course_title }} at Xenex Academy.{% endblock %}
+{% block content %}
+<section class="ac-cert-wrap"><div class="container">
+  {% if cert.is_revoked %}<div class="ac-verify" style="background:rgba(255,90,106,.08);border-color:rgba(255,90,106,.3);color:#FFC2C8"><i class="fa-solid fa-triangle-exclamation"></i>This certificate has been revoked and is no longer valid.</div>
+  {% else %}<div class="ac-verify"><i class="fa-solid fa-circle-check"></i><span>Verified: this certificate was issued by Xenex Academy to <b>{{ cert.student_name }}</b> on {{ cert.issued_at|date:"j F Y" }}.</span></div>{% endif %}
+  <div class="ac-cert">
+    <div class="ac-cert__top"><img src="{% static 'logo/xenex-logo-sm.png' %}" alt="Xenex Enterprise"><span>Certificate ID · {{ cert.code }}</span></div>
+    <div class="ac-cert__mid">
+      <small>Certificate of completion</small>
+      <p style="margin-top:22px">This is to certify that</p>
+      <h1>{{ cert.student_name }}</h1>
+      <p>has successfully completed the online course</p>
+      <h2>{{ cert.course_title }}</h2>
+    </div>
+    <div class="ac-cert__foot">
+      <div class="ac-cert__sig"><b>{{ cert.issued_at|date:"j F Y" }}</b>Date of issue</div>
+      <div style="text-align:center">Verify at<br><b style="font-size:12px">{{ request.get_host }}{{ cert.get_url }}</b></div>
+      <div class="ac-cert__sig" style="text-align:right"><b>Xenex Academy</b>Xenex Enterprise</div>
+    </div>
+    {% if cert.is_revoked %}<div class="ac-cert__revoked">REVOKED</div>{% endif %}
+  </div>
+  <div class="ac-cert-actions">
+    {% if is_owner %}<button class="btn btn--primary" type="button" onclick="window.print()"><i class="fa-solid fa-print"></i><span>Print / save as PDF</span></button>
+    <a class="btn btn--ghost" href="https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name={{ cert.course_title|urlencode }}&organizationName=Xenex%20Enterprise&certId={{ cert.code }}&certUrl={{ request.scheme }}%3A%2F%2F{{ request.get_host }}{{ cert.get_url|urlencode }}" target="_blank" rel="noopener"><i class="fa-brands fa-linkedin"></i><span>Add to LinkedIn</span></a>
+    <a class="btn btn--ghost" href="{% url 'academy:certificates' %}"><span>My certificates</span></a>{% endif %}
+  </div>
+</div></section>
+{% endblock %}

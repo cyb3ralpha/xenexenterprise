@@ -1,0 +1,49 @@
+{% load static %}<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ site.seo_title }}{% endblock %}</title>
+<meta name="description" content="{% block description %}{{ site.seo_description }}{% endblock %}">
+<meta name="keywords" content="{% block keywords %}{{ site.seo_keywords }}{% endblock %}">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{ site.company_name }}">
+<meta property="og:title" content="{% block og_title %}{{ site.seo_title }}{% endblock %}">
+<meta property="og:description" content="{% block og_description %}{{ site.seo_description }}{% endblock %}">
+<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% block og_image %}{% static 'images/og-default.jpg' %}{% endblock %}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="{% static 'icons/favicon.ico' %}" sizes="any">
+<link rel="icon" type="image/svg+xml" href="{% static 'icons/icon.svg' %}">
+<link rel="icon" type="image/png" sizes="32x32" href="{% static 'icons/icon-32.png' %}">
+<link rel="icon" type="image/png" sizes="16x16" href="{% static 'icons/icon-16.png' %}">
+<link rel="apple-touch-icon" sizes="180x180" href="{% static 'icons/apple-touch-icon.png' %}">
+<link rel="manifest" href="{% static 'icons/site.webmanifest' %}">
+<link rel="preload" href="{% static 'fonts/poppins-latin-900-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{% static 'fonts/poppins-latin-400-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{% static 'vendor/fontawesome/css/all.min.css' %}">
+<link rel="stylesheet" href="{% static 'css/theme.css' %}">
+{% block page_css %}{% endblock %}
+<script>document.documentElement.className='js';setTimeout(function(){if(!window.__xv)document.documentElement.classList.remove('js');},3500);</script>
+</head>
+<body class="{% block bodyclass %}{% endblock %}">
+<a class="skip-link" href="#main">Skip to content</a>
+{% include "partials/header.html" %}
+<main id="main">
+{% block toasts %}{% if messages %}{% for m in messages %}<div class="toast toast--{% if m.tags == 'success' %}success{% else %}error{% endif %}" role="status"><i class="fa-solid {% if m.tags == 'success' %}fa-circle-check{% else %}fa-circle-exclamation{% endif %}"></i><span>{{ m }}</span><button type="button" class="toast__x" aria-label="Dismiss">&times;</button></div>{% endfor %}{% endif %}{% endblock %}
+{% block content %}{% endblock %}
+</main>
+{% include "partials/footer.html" %}
+{% if preview %}<div class="xv-preview-bar" role="status"><i class="fa-solid fa-eye"></i> Preview: this page is not published, so visitors can't see it.</div>{% endif %}
+{% if announcement %}<div class="xv-announce xv-announce--{{ announcement.style }}" id="xvAnnounce" data-id="{{ announcement.pk }}-{{ announcement.updated_at|date:'U' }}" role="region" aria-label="Announcement">
+  <p>{{ announcement.message }}{% if announcement.safe_link %} <a href="{{ announcement.safe_link }}">{{ announcement.link_text|default:"Learn more" }} <i class="fa-solid fa-arrow-right"></i></a>{% endif %}</p>
+  <button type="button" class="xv-announce__x" aria-label="Dismiss announcement">&times;</button>
+</div>
+<script>(function(){var b=document.getElementById('xvAnnounce');if(!b)return;var k='xn-ann-'+b.dataset.id;try{if(sessionStorage.getItem(k)){b.remove();return;}}catch(e){}b.querySelector('button').addEventListener('click',function(){b.remove();try{sessionStorage.setItem(k,'1');}catch(e){}});})();</script>{% endif %}
+<button class="to-top" id="toTop" aria-label="Back to top"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></button>
+<script src="{% static 'js/theme.js' %}" defer></script>
+{% block page_js %}{% endblock %}
+</body>
+</html>

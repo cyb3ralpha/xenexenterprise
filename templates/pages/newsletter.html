@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Newsletter - Xenex{% endblock %}
+{% block description %}Subscribe to our newsletter and stay updated with the latest insights, tutorials, and case studies from Xenex.{% endblock %}
+{% block keywords %}Newsletter, Subscribe, Updates, Insights, Xenex{% endblock %}
+{% block toasts %}{% endblock %}
+{% block content %}
+{% include "partials/page_hero.html" with crumb="Newsletter" eyebrow="Stay in the loop" ptitle="Our Newsletter" sub="The latest insights, tutorials and case studies, delivered straight to your inbox." %}
+
+<section class="section" id="subscribe">
+  <div class="container split split--center">
+    <div>
+      <span class="kicker">Subscribe</span>
+      <h2 data-split>Updates from Xenex, <em>once a month.</em></h2>
+      <p class="lede reveal">New courses, blog posts and company news. No spam, and you can unsubscribe anytime.</p>
+    </div>
+    <div class="form-card reveal">
+      {% for m in messages %}<div class="alert {% if m.tags == 'success' %}alert--success{% else %}alert--error{% endif %}" role="{% if m.tags == 'success' %}status{% else %}alert{% endif %}"><i class="fa-solid {% if m.tags == 'success' %}fa-circle-check{% else %}fa-circle-exclamation{% endif %}"></i><div>{{ m }}</div></div>{% endfor %}
+      <form method="post" data-loading novalidate>{% csrf_token %}{% include "partials/honeypot.html" %}
+        <div class="field"><label for="subscribeEmail">Email Address <b>*</b></label><input type="email" name="email" id="subscribeEmail" placeholder="you@domain.com" required autocomplete="email" maxlength="190" value="{{ form.email.value|default:'' }}"></div>
+        <div class="btn-row" style="margin-top:18px"><button class="btn btn--primary" type="submit"><span>Subscribe</span><i class="fa-solid fa-paper-plane"></i></button><span class="hint"><i class="fa-solid fa-lock"></i> No spam. Unsubscribe anytime.</span></div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="section section--alt">
+  <span class="fx fx-grid fx-grid--soft" aria-hidden="true"></span>
+  <div class="container">
+    <div class="shead"><span class="kicker reveal">Past issues</span><h2 class="reveal" style="--i:1">Newsletter archive.</h2><p class="reveal" style="--i:2">Catch up on what you might have missed.</p></div>
+    {% if issues %}
+    <div class="igrid">
+      {% for issue in issues %}
+      <a class="icard reveal" style="--i:{{ forloop.counter0 }}" href="{{ issue.get_url }}">
+        <span class="icard__go" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+        <span class="icard__num">{{ issue.sent_at|date:"F d, Y" }}</span>
+        <i class="fa-solid fa-envelope-open-text icard__icon" aria-hidden="true"></i>
+        <h3>{{ issue.subject }}</h3><p>{{ issue.summary }}</p>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty reveal"><span class="empty__icon"><i class="fa-regular fa-envelope"></i></span><h3>No newsletter issues available yet</h3><p>Subscribe to be the first to receive our newsletter!</p></div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

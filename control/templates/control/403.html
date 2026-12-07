@@ -1,0 +1,8 @@
+{% extends "control/base.html" %}
+{% block content %}
+<div class="xv-card"><div class="xv-empty py-5"><i class="bi bi-shield-lock"></i>
+  <h1 class="h4 text-dark">You don't have access to this page</h1>
+  <p class="mb-3">Your role doesn't include permission for this section. Ask a Super Administrator if you need it.</p>
+  <a class="btn btn-primary" href="{% url 'control:overview' %}">Back to the dashboard</a>
+</div></div>
+{% endblock %}

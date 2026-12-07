@@ -1,0 +1,34 @@
+{% extends "academy/_base.html" %}{% load humanize %}
+{% block ac_title %}Order {{ order.reference }}{% endblock %}
+{% block content %}
+{% include "academy/_top.html" with heading="Order "|add:order.reference sub=order.course_title %}
+<section class="ac-main"><div class="container ac-grid">
+  <div class="ac-card">
+    {% if order.status == 'pending' %}
+      <div class="success-box"><div class="success-box__icon"><i class="fa-regular fa-clock"></i></div>
+      <h2>Thanks, we've received your payment details</h2>
+      <p class="ac-muted" style="max-width:560px;margin:10px auto 0">Our team is checking the payment. As soon as it's confirmed, <b>{{ order.course_title }}</b> will appear in My learning. This usually takes a few working hours.</p>
+      <div class="ref">{{ order.reference }}</div>
+      <p class="ac-muted" style="font-size:13px">Questions? Quote this reference when you contact us on <a class="ac-link" href="tel:{{ site.phone_link }}">{{ site.phone }}</a>.</p></div>
+    {% elif order.status == 'paid' %}
+      <div class="success-box"><div class="success-box__icon" style="background:var(--ok)"><i class="fa-solid fa-check"></i></div>
+      <h2>Payment confirmed</h2><p class="ac-muted">You have access to {{ order.course_title }}.</p>
+      {% if order.course %}<div class="btn-row is-center" style="margin-top:20px"><a class="btn btn--primary" href="{% url 'academy:course' order.course.slug %}"><span>Go to course</span><i class="fa-solid fa-arrow-right"></i></a></div>{% endif %}</div>
+    {% else %}
+      <div class="success-box"><div class="success-box__icon" style="background:var(--bad)"><i class="fa-solid fa-xmark"></i></div>
+      <h2>Order {{ order.get_status_display|lower }}</h2>
+      <p class="ac-muted">We couldn't confirm this payment. Please contact us on <a class="ac-link" href="tel:{{ site.phone_link }}">{{ site.phone }}</a> with your reference <b>{{ order.reference }}</b>.</p></div>
+    {% endif %}
+  </div>
+  <aside class="ac-card"><h3>Details</h3><div class="ac-summary">
+    <div><span>Course</span><span>{{ order.course_title }}</span></div>
+    <div><span>Amount</span><span>Rs. {{ order.amount|floatformat:0|intcomma }}</span></div>
+    <div><span>Method</span><span>{{ order.get_method_display }}</span></div>
+    {% if order.transaction_id %}<div><span>Transaction ID</span><span>{{ order.transaction_id }}</span></div>{% endif %}
+    <div><span>Placed</span><span>{{ order.created_at|date:"j M Y, H:i" }}</span></div>
+    {% if order.paid_at %}<div><span>Confirmed</span><span>{{ order.paid_at|date:"j M Y, H:i" }}</span></div>{% endif %}
+  </div>
+  {% if order.status == 'pending' %}<h3 style="margin-top:24px">Haven't paid yet?</h3>{% include "academy/_paydetails.html" %}{% endif %}
+  </aside>
+</div></section>
+{% endblock %}

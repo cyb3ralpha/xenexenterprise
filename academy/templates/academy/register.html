@@ -1,0 +1,27 @@
+{% extends "academy/_base.html" %}
+{% block ac_title %}Create your account{% endblock %}
+{% block toasts %}{% endblock %}
+{% block content %}
+<section class="ac-auth">
+  {% include "academy/_auth_side.html" %}
+  <div class="ac-auth__form"><div class="ac-auth__box">
+    <span class="ac-eyebrow"><i class="fa-solid fa-user-plus"></i>Join the Academy</span>
+    <h1>Create your account</h1>
+    <p class="ac-muted">It takes less than a minute. You only pay when you enroll in a course.</p>
+    {% include "partials/messages.html" %}
+    <form method="post" data-loading novalidate>{% csrf_token %}{% include "partials/honeypot.html" %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <div class="form-grid">
+        {% include "academy/_field.html" with f=form.full_name %}
+        {% include "academy/_field.html" with f=form.email %}
+        {% include "academy/_field.html" with f=form.phone %}
+        {% include "academy/_field.html" with f=form.password1 %}
+        {% include "academy/_field.html" with f=form.password2 %}
+        <div class="field{% if form.agree.errors %} has-error{% endif %}"><label class="check"><input type="checkbox" name="agree" value="1"{% if form.agree.value %} checked{% endif %}><span>I agree to the <a class="ac-link" href="{% url 'terms' %}" target="_blank">Terms</a> and <a class="ac-link" href="{% url 'privacy' %}" target="_blank">Privacy Policy</a></span></label>{% for e in form.agree.errors %}<span class="err">{{ e }}</span>{% endfor %}</div>
+      </div>
+      <div class="btn-row" style="margin-top:24px"><button class="btn btn--primary" style="width:100%" type="submit"><span>Create account</span><i class="fa-solid fa-arrow-right"></i></button></div>
+    </form>
+    <p class="ac-auth__alt">Already have an account? <a href="{% url 'academy:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Sign in</a></p>
+  </div></div>
+</section>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% load humanize %}<a class="icard reveal" style="--i:{{ forloop.counter0|default:0 }}" href="{{ c.get_url }}">
+  <span class="icard__go" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+  <span class="icard__num">{{ forloop.counter|default:1|stringformat:"02d" }} &middot; {{ c.target_audience|default:"Course" }}</span>
+  <i class="fa-solid fa-graduation-cap icard__icon" aria-hidden="true"></i>
+  <h3>{{ c.title }}</h3>
+  <p>{{ c.description|truncatechars:130 }}</p>
+  <div class="icard__meta">
+    {% if c.duration %}<span><i class="fa-regular fa-clock"></i>{{ c.duration }}</span>{% endif %}
+    {% if c.in_academy %}<span class="icard__online"><i class="fa-solid fa-circle-play"></i>Available online</span>{% endif %}
+    {% with n=c.module_list|length %}{% if n %}<span><i class="fa-solid fa-book"></i>{{ n }} modules</span>{% endif %}{% endwith %}
+  </div>
+  <div class="icard__price"><b>Rs. {{ c.price_full|floatformat:0|intcomma }}</b> full course &middot; Rs. {{ c.price_per_lesson|floatformat:0|intcomma }} / lesson</div>
+  <span class="status {% if c.is_open %}status--open{% else %}status--planning{% endif %}">{% if c.is_open %}Enrolling now{% else %}Closed{% endif %}</span>
+</a>

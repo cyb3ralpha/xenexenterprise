@@ -1,0 +1,4 @@
+{% if methods %}<div class="ac-pay">{% for m in methods %}
+  <div class="ac-pay__m"><h4><i class="fa-solid {{ m.icon }}"></i>{{ m.label }}</h4><dl>{% for k, v in m.rows %}<dt>{{ k }}</dt><dd>{{ v }}</dd>{% endfor %}</dl></div>
+{% endfor %}</div>
+{% else %}<div class="xnote"><i class="fa-solid fa-circle-info"></i><span>Call or WhatsApp us on <a href="tel:{{ site.phone_link }}">{{ site.phone }}</a> or email <a href="mailto:{{ site.email }}">{{ site.email }}</a> for payment details.</span></div>{% endif %}

@@ -1,0 +1,24 @@
+{% extends "academy/_base.html" %}
+{% block ac_title %}Sign in{% endblock %}
+{% block toasts %}{% endblock %}
+{% block content %}
+<section class="ac-auth">
+  {% include "academy/_auth_side.html" %}
+  <div class="ac-auth__form"><div class="ac-auth__box">
+    <span class="ac-eyebrow"><i class="fa-solid fa-lock"></i>Student sign in</span>
+    <h1>Welcome back</h1>
+    <p class="ac-muted">Sign in to continue your courses.</p>
+    {% include "partials/messages.html" %}
+    <form method="post" data-loading novalidate>{% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <div class="form-grid">
+        <div class="field"><label for="id_email">Email address</label><input id="id_email" type="email" name="email" value="{{ form.email.value|default:'' }}" required autocomplete="email" autofocus></div>
+        <div class="field"><div class="ac-row"><label for="id_password">Password</label><a class="ac-link" style="font-size:12.5px" href="{% url 'academy:password_reset' %}">Forgot password?</a></div><input id="id_password" type="password" name="password" required autocomplete="current-password"></div>
+        <label class="check"><input type="checkbox" name="remember" value="1"><span>Keep me signed in for 14 days</span></label>
+      </div>
+      <div class="btn-row" style="margin-top:24px"><button class="btn btn--primary" style="width:100%" type="submit"><span>Sign in</span><i class="fa-solid fa-arrow-right"></i></button></div>
+    </form>
+    <p class="ac-auth__alt">New to Xenex Academy? <a href="{% url 'academy:register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Create a free account</a></p>
+  </div></div>
+</section>
+{% endblock %}

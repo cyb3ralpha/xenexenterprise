@@ -1,0 +1,46 @@
+{% load static %}<!doctype html>
+<html lang="en" data-bs-theme="light">
+<head>
+<script>(function(){try{var t=localStorage.getItem("xv-theme");if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-bs-theme",t);}catch(e){}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Verify · Xenex Dashboard</title>
+<link rel="icon" href="{% static 'icons/favicon.ico' %}" sizes="any"><link rel="icon" type="image/svg+xml" href="{% static 'icons/icon.svg' %}">
+<link rel="stylesheet" href="{% static 'control/vendor/bootstrap.min.css' %}">
+<link rel="stylesheet" href="{% static 'control/vendor/bootstrap-icons.min.css' %}">
+<link rel="stylesheet" href="{% static 'control/control.css' %}">
+</head>
+<body class="xv">
+<div class="xv-login">
+  <section class="xv-login-brand">
+    <img src="{% static 'logo/xenex-logo-light.png' %}" alt="Xenex Enterprise">
+    <div class="xv-login-copy">
+      <h1>Central Management Dashboard</h1>
+      <p class="mb-0">Manage the Xenex website: services, courses, blog, newsletter and every inquiry in one place.</p>
+    </div>
+    <small class="xv-login-copy text-white-50">Authorized Xenex administrators only. Activity is logged.</small>
+  </section>
+  <section class="xv-login-form">
+    <div>
+      <h2 class="h4 fw-semibold mb-1">Two-step verification</h2>
+      <p class="text-secondary mb-4">Signing in as <strong>{{ username }}</strong>. Enter the 6-digit code from your authenticator app.</p>
+      {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %}" role="alert">{{ message }}</div>
+      {% endfor %}
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="mb-4">
+          <label class="form-label fw-medium" for="code">Verification code</label>
+          <input class="form-control form-control-lg text-center" style="letter-spacing:.35em;font-variant-numeric:tabular-nums" id="code" name="code"
+                 inputmode="numeric" autocomplete="one-time-code" maxlength="20" autofocus required placeholder="123456">
+          <div class="form-text">Lost your phone? Enter one of your recovery codes instead.</div>
+        </div>
+        <button class="btn btn-primary w-100 py-2" type="submit">Verify and log in</button>
+      </form>
+      <p class="small text-secondary mt-4 mb-0"><a href="{% url 'control:login' %}" class="text-decoration-none"><i class="bi bi-arrow-left"></i> Use a different account</a></p>
+    </div>
+  </section>
+</div>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ issue.subject }} - Xenex{% endblock %}
+{% block description %}{{ issue.summary|truncatechars:160 }}{% endblock %}
+{% block og_title %}{{ issue.subject }}{% endblock %}
+{% block og_description %}{{ issue.summary|truncatechars:160 }}{% endblock %}
+{% block content %}
+{% url 'newsletter' as nl_url %}
+{% include "partials/page_hero.html" with parent="Newsletter" parent_url=nl_url crumb=issue.subject eyebrow=issue.sent_at|date:"F d, Y" ptitle=issue.subject %}
+<section class="section"><div class="container" style="max-width:860px">
+  {# Content HTML is written by trusted administrators in the dashboard #}
+  <div class="prose reveal">{{ issue.content|safe }}</div>
+  <div class="btn-row" style="margin-top:36px"><a class="btn btn--ghost btn--sm" href="{% url 'newsletter' %}"><i class="fa-solid fa-arrow-left"></i><span>Back to Newsletter</span></a><a class="btn btn--primary btn--sm" href="{% url 'newsletter' %}#subscribe"><span>Subscribe</span></a></div>
+</div></section>
+{% endblock %}

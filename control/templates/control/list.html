@@ -1,0 +1,95 @@
+{% extends "control/base.html" %}
+{% block content %}
+<div class="xv-page-head">
+  <div><h1>{{ m.label }}</h1>{% if m.description %}<p>{{ m.description }}</p>{% endif %}</div>
+  <div class="xv-page-actions">
+    {% if m.export_fields %}<a class="btn btn-light border" href="{% url 'control:export' m.key %}{% if querystring %}?{{ querystring }}{% endif %}"><i class="bi bi-download"></i> Export CSV</a>{% endif %}
+    {% if can_add %}<a class="btn btn-primary" href="{% url 'control:add' m.key %}"><i class="bi bi-plus-lg"></i> Add {{ m.singular }}</a>{% endif %}
+  </div>
+</div>
+
+<div class="xv-card">
+  <form class="xv-toolbar" method="get" role="search">
+    {% if m.search_fields %}
+      <div class="xv-filter-search"><i class="bi bi-search"></i><input class="form-control" type="search" name="q" value="{{ q }}" placeholder="Search {{ m.label|lower }}…" aria-label="Search"></div>
+    {% endif %}
+    {% if filters %}<button class="btn btn-light border d-md-none" type="button" data-bs-toggle="collapse" data-bs-target="#xvFilters" aria-expanded="false" aria-controls="xvFilters"><i class="bi bi-funnel"></i> Filters{% if active %} ({{ active|length }}){% endif %}</button>{% endif %}
+    <div class="collapse{% if active %} show{% endif %}" id="xvFilters">
+    {% for f in filters %}
+      <select class="form-select" name="{{ f.name }}" data-autosubmit aria-label="Filter by {{ f.label }}">
+        <option value="">{{ f.label }}: all</option>
+        {% for v, l, sel in f.options %}<option value="{{ v }}"{% if sel %} selected{% endif %}>{{ l }}</option>{% endfor %}
+      </select>
+    {% endfor %}
+    {% if sort %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
+    <button class="btn btn-light border" type="submit"><i class="bi bi-funnel"></i> Apply</button>
+    </div>
+    {% if q or active %}<a class="btn btn-link text-decoration-none" href="{% url 'control:list' m.key %}">Clear</a>{% endif %}
+    <span class="ms-auto small text-secondary">{{ total }} result{{ total|pluralize }}</span>
+  </form>
+
+  {% if bulk or can_delete %}
+  <form method="post" action="{% url 'control:bulk' m.key %}" id="xvBulkBar" class="xv-bulkbar">
+    {% csrf_token %}<input type="hidden" name="back" value="{{ request.get_full_path }}"><span id="xvBulkIds"></span>
+    <strong><span id="xvBulkCount">0</span> selected</strong>
+    {% for key, a in bulk.items %}<button class="btn btn-sm btn-light border" name="action" value="{{ key }}">{{ a.0 }}</button>{% endfor %}
+    {% if can_delete %}<button class="btn btn-sm btn-outline-danger" name="action" value="delete" data-confirm="Delete the selected {{ m.label|lower }}? This can't be undone." data-confirm-style="btn-danger" data-confirm-label="Delete">Delete</button>{% endif %}
+  </form>
+  {% endif %}
+
+  {% if rows %}
+    <div class="table-responsive d-none d-md-block">
+      <table class="table table-hover xv-table">
+        <thead><tr>
+          {% if bulk or can_delete %}<th style="width:40px"><input class="form-check-input" type="checkbox" id="xvSelectAll" aria-label="Select all"></th>{% endif %}
+          {% for c in cols %}
+            <th scope="col">{% if c.sortable %}<a href="?{% if sort_querystring %}{{ sort_querystring }}&amp;{% endif %}sort={% if sort == c.name %}-{% endif %}{{ c.name }}">{{ c.label }}{% if sort == c.name %} <i class="bi bi-arrow-up"></i>{% elif sort == "-"|add:c.name %} <i class="bi bi-arrow-down"></i>{% endif %}</a>{% else %}{{ c.label }}{% endif %}</th>
+          {% endfor %}
+          <th class="text-end"><span class="visually-hidden">Actions</span></th>
+        </tr></thead>
+        <tbody>
+          {% for r in rows %}
+            <tr>
+              {% if bulk or can_delete %}<td><input class="form-check-input xv-row-check" type="checkbox" value="{{ r.obj.pk }}" aria-label="Select {{ r.title }}"></td>{% endif %}
+              {% for cell in r.cells %}
+                {% if cell.is_title %}<td class="xv-title-cell"><a href="{% url 'control:edit' m.key r.obj.pk %}">{{ cell.html }}</a></td>
+                {% else %}<td>{{ cell.html }}</td>{% endif %}
+              {% endfor %}
+              <td class="text-end text-nowrap">
+                <a class="btn btn-sm btn-light border" href="{% url 'control:edit' m.key r.obj.pk %}">{% if can_change %}Edit{% else %}View{% endif %}</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <ul class="xv-mobile-list d-md-none">
+      {% for r in rows %}
+        <li>
+          {% if bulk or can_delete %}<input class="form-check-input xv-row-check mt-1" type="checkbox" value="{{ r.obj.pk }}" aria-label="Select {{ r.title }}">{% endif %}
+          <div class="main">
+            <a class="t" href="{% url 'control:edit' m.key r.obj.pk %}">{{ r.title }}</a>
+            {% if r.subtitle %}<div class="sub">{{ r.subtitle }}</div>{% endif %}
+            {% if r.badges %}<div class="badges">{% for b in r.badges %}{{ b }}{% endfor %}</div>{% endif %}
+          </div>
+          <a class="btn btn-sm btn-light border" href="{% url 'control:edit' m.key r.obj.pk %}" aria-label="Open {{ r.title }}"><i class="bi bi-chevron-right"></i></a>
+        </li>
+      {% endfor %}
+    </ul>
+    {% if page_obj.paginator.num_pages > 1 %}
+      <div class="xv-pagination">
+        <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        <div class="btn-group">
+          {% if page_obj.has_previous %}<a class="btn btn-sm btn-light border" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_obj.previous_page_number }}"><i class="bi bi-chevron-left"></i> Previous</a>{% endif %}
+          {% if page_obj.has_next %}<a class="btn btn-sm btn-light border" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Next <i class="bi bi-chevron-right"></i></a>{% endif %}
+        </div>
+      </div>
+    {% endif %}
+  {% else %}
+    <div class="xv-empty"><i class="bi bi-inboxes"></i>
+      {% if q or active %}No {{ m.label|lower }} match your search or filters.{% else %}No {{ m.label|lower }} yet.{% endif %}
+      {% if can_add and not q and not active %}<div class="mt-3"><a class="btn btn-primary btn-sm" href="{% url 'control:add' m.key %}"><i class="bi bi-plus-lg"></i> Add the first {{ m.singular }}</a></div>{% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

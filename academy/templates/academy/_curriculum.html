@@ -1,0 +1,16 @@
+<div class="ac-curr">
+{% for s in data.sections %}
+  <details{% if open_all or forloop.first %} open{% endif %}{% if lesson and lesson.section_id == s.section.pk %} open{% endif %}>
+    <summary><b>{{ forloop.counter }}. {{ s.section.title }}</b><small>{% if owned %}{{ s.done }}/{% endif %}{{ s.lessons|length }} lessons{% if s.minutes %} · {{ s.minutes }} min{% endif %}</small><i class="fa-solid fa-chevron-down chev"></i></summary>
+    <ol>{% for l in s.lessons %}
+      {% if owned or l.is_preview %}<li><a class="ac-les{% if l.done %} is-done{% endif %}{% if lesson and lesson.pk == l.pk %} is-current{% endif %}" href="{{ l.get_url }}"{% if lesson and lesson.pk == l.pk %} aria-current="page"{% endif %}>
+        <span class="ac-les__ic">{% if l.done %}<i class="fa-solid fa-check"></i>{% elif l.kind == 'video' %}<i class="fa-solid fa-play"></i>{% else %}<i class="fa-solid fa-file-lines"></i>{% endif %}</span>
+        <span class="ac-les__t">{{ l.title }}{% if l.is_preview and not owned %} <span class="ac-tag">Preview</span>{% endif %}</span>
+        {% if l.duration_minutes %}<span class="ac-les__d">{{ l.duration_minutes }} min</span>{% endif %}</a></li>
+      {% else %}<li><span class="ac-les is-locked"><span class="ac-les__ic"><i class="fa-solid fa-lock"></i></span><span class="ac-les__t">{{ l.title }}</span>{% if l.duration_minutes %}<span class="ac-les__d">{{ l.duration_minutes }} min</span>{% endif %}</span></li>{% endif %}
+    {% endfor %}</ol>
+  </details>
+{% empty %}
+  <div class="ac-empty" style="border:0"><i class="fa-solid fa-person-digging"></i><h3>Lessons coming soon</h3><p>The curriculum for this course is being prepared.</p></div>
+{% endfor %}
+</div>

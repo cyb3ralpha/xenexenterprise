@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}{{ post.title }} - Xenex{% endblock %}
+{% block description %}{{ post.summary|truncatechars:160 }}{% endblock %}
+{% block keywords %}{{ post.title }}, Xenex, Blog, Insights{% endblock %}
+{% block og_title %}{{ post.title }}{% endblock %}
+{% block og_description %}{{ post.summary|truncatechars:160 }}{% endblock %}
+{% block og_image %}{% if post.featured_image %}{{ post.featured_image.url }}{% else %}{% static 'images/og-default.jpg' %}{% endif %}{% endblock %}
+{% block content %}
+{% url 'blog' as blog_url %}
+{% include "partials/page_hero.html" with parent="Blog" parent_url=blog_url crumb=post.title eyebrow=post.published_at|date:"F j, Y" ptitle=post.title sub=post.excerpt %}
+
+<section class="section"><div class="container detail">
+  <article>
+    {% if post.featured_image %}<div class="cover reveal"><img src="{{ post.featured_image.url }}" alt="{{ post.title }}"></div>{% endif %}
+    {# Body HTML is written by trusted administrators in the dashboard #}
+    <div class="prose reveal">{{ post.body|safe }}</div>
+    <div class="btn-row" style="margin-top:36px"><a class="btn btn--ghost btn--sm" href="{% url 'blog' %}"><i class="fa-solid fa-arrow-left"></i><span>All posts</span></a></div>
+  </article>
+
+  <aside class="sidebar">
+    <div class="panel reveal"><h3>About this post</h3><ul class="facts">
+      <li><i class="fa-solid fa-user"></i><span><small>Author</small><strong>{{ post.author }}</strong></span></li>
+      <li><i class="fa-regular fa-calendar"></i><span><small>Published</small><strong>{{ post.published_at|date:"F d, Y" }}</strong></span></li>
+      <li><i class="fa-regular fa-clock"></i><span><small>Reading time</small><strong>{{ post.read_minutes }} min read</strong></span></li>
+    </ul></div>
+    {% if recent %}
+    <div class="panel reveal" style="margin-top:16px"><h3>Recent posts</h3><ul class="ticks">
+      {% for r in recent %}<li><i class="fa-solid fa-arrow-right"></i><a href="{{ r.get_url }}">{{ r.title }}</a></li>{% endfor %}
+    </ul></div>
+    {% endif %}
+    <div class="panel reveal" style="margin-top:16px"><h3>Subscribe</h3><p style="font-size:14px;color:var(--muted)">Get the latest posts delivered straight to your inbox.</p>
+      <a class="btn btn--primary btn--sm" style="width:100%" href="{% url 'newsletter' %}#subscribe"><span>Subscribe now</span></a></div>
+  </aside>
+</div></section>
+{% endblock %}

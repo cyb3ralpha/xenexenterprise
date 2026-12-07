@@ -1,0 +1,24 @@
+{% extends "academy/_base.html" %}
+{% block ac_title %}Online courses{% endblock %}
+{% block robots %}index,follow{% endblock %}
+{% block content %}
+{% url 'academy:register' as reg %}{% url 'academy:login' as signin %}
+{% include "academy/_top.html" with heading="Learn practical tech skills, online" sub="On-demand video courses from the engineers at Xenex Enterprise. Learn at your own pace, track your progress and earn a verifiable certificate." cta="Create free account" cta_url=reg cta2="Student sign in" cta2_url=signin %}
+<section class="ac-main"><div class="container">
+  <div class="ac-stats" style="margin-bottom:36px">
+    <div class="ac-stat"><i class="fa-solid fa-circle-play"></i><b>On-demand</b><span>Watch any time, on any device</span></div>
+    <div class="ac-stat"><i class="fa-solid fa-flask"></i><b>Hands-on</b><span>Labs and real-world projects</span></div>
+    <div class="ac-stat"><i class="fa-solid fa-chart-line"></i><b>Tracked</b><span>Resume exactly where you stopped</span></div>
+    <div class="ac-stat"><i class="fa-solid fa-award"></i><b>Certified</b><span>Verifiable completion certificates</span></div>
+  </div>
+  <div class="ac-section-title"><h2>All online courses</h2><a class="link-arrow" href="{% url 'academy:login' %}">Already a student? Sign in <i class="fa-solid fa-arrow-right"></i></a></div>
+  {% if catalog %}<div class="ac-courses">{% for c in catalog %}{% include "academy/_course_card.html" %}{% endfor %}</div>
+  {% else %}<div class="ac-empty"><i class="fa-solid fa-person-digging"></i><h3>Online courses are coming soon</h3><p>Meanwhile, see our classroom courses below.</p></div>{% endif %}
+  {% if classroom %}
+  <div class="ac-section-title" id="classroom" style="margin-top:56px"><h2>Classroom courses</h2><a class="link-arrow" href="{% url 'courses' %}">View all courses <i class="fa-solid fa-arrow-right"></i></a></div>
+  <p class="ac-muted" style="margin:-8px 0 20px">Career-focused training in AI, cyber security, development and digital skills, taught in person by practising engineers.</p>
+  <div class="igrid">{% for c in classroom %}{% include "partials/course_card.html" %}{% endfor %}</div>
+  {% endif %}
+</div></section>
+{% include "partials/cta_band.html" %}
+{% endblock %}

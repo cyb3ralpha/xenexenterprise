@@ -1,0 +1,54 @@
+{% load static %}<!doctype html>
+<html lang="en" data-bs-theme="light">
+<head>
+<script>(function(){try{var t=localStorage.getItem("xv-theme");if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-bs-theme",t);}catch(e){}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Log in · Xenex Dashboard</title>
+<link rel="icon" href="{% static 'icons/favicon.ico' %}" sizes="any"><link rel="icon" type="image/svg+xml" href="{% static 'icons/icon.svg' %}">
+<link rel="stylesheet" href="{% static 'control/vendor/bootstrap.min.css' %}">
+<link rel="stylesheet" href="{% static 'control/vendor/bootstrap-icons.min.css' %}">
+<link rel="stylesheet" href="{% static 'control/control.css' %}">
+</head>
+<body class="xv">
+<div class="xv-login">
+  <section class="xv-login-brand">
+    <img src="{% static 'logo/xenex-logo-light.png' %}" alt="Xenex Enterprise">
+    <div class="xv-login-copy">
+      <h1>Central Management Dashboard</h1>
+      <p class="mb-0">Manage the Xenex website: services, courses, blog, newsletter and every inquiry in one place.</p>
+    </div>
+    <small class="xv-login-copy text-white-50">Authorized Xenex administrators only. Activity is logged.</small>
+  </section>
+  <section class="xv-login-form">
+    <div>
+      <h2 class="h4 fw-semibold mb-1">Log in</h2>
+      <p class="text-secondary mb-4">Use your Xenex administrator account.</p>
+      {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %}" role="alert">{{ message }}</div>
+      {% endfor %}
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <div class="mb-3">
+          <label class="form-label fw-medium" for="{{ form.username.id_for_label }}">Username</label>
+          {{ form.username }}
+          {% for e in form.username.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="mb-4">
+          <label class="form-label fw-medium" for="{{ form.password.id_for_label }}">Password</label>
+          <div class="input-group">
+            {{ form.password }}
+            <button class="btn btn-outline-secondary" type="button" onclick="var i=document.getElementById('{{ form.password.id_for_label }}');i.type=i.type==='password'?'text':'password';this.firstElementChild.className=i.type==='password'?'bi bi-eye':'bi bi-eye-slash'" aria-label="Show or hide password"><i class="bi bi-eye"></i></button>
+          </div>
+          {% for e in form.password.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+        </div>
+        <button class="btn btn-primary w-100 py-2" type="submit">Log in</button>
+      </form>
+      <p class="small text-secondary mt-4 mb-0"><a href="/" class="text-decoration-none"><i class="bi bi-arrow-left"></i> Back to the website</a></p>
+    </div>
+  </section>
+</div>
+</body>
+</html>

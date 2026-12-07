@@ -1,0 +1,44 @@
+{% extends "academy/_base.html" %}
+{% block ac_title %}{{ lesson.title }} · {{ course.title }}{% endblock %}
+{% block content %}
+<div class="ac-player">
+  <div class="ac-player__main">
+    <div class="ac-crumb"><a href="{% url 'academy:course' course.slug %}">{{ course.title }}</a> · {{ lesson.section.title }}</div>
+    {% if lesson.kind == 'video' %}
+      {% if lesson.embed_url %}<div class="ac-video"><iframe src="{{ lesson.embed_url }}" title="{{ lesson.title }}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" loading="lazy"></iframe></div>
+      {% else %}<div class="ac-video ac-video--none"><div><i class="fa-solid fa-film" style="font-size:34px;margin-bottom:12px;display:block"></i>The video for this lesson will be available soon.</div></div>{% endif %}
+    {% endif %}
+
+    <div class="ac-lesson-title">
+      <div><span class="ac-muted" style="font-size:13px">Lesson {{ position }} of {{ data.total }}{% if lesson.duration_minutes %} · {{ lesson.duration_minutes }} min{% endif %}</span><h1>{{ lesson.title }}</h1></div>
+      {% if owned and user.is_authenticated %}
+      <form method="post" action="{% url 'academy:complete' course.slug lesson.slug %}">{% csrf_token %}
+        {% if done %}<input type="hidden" name="undo" value="1"><button class="btn btn--ghost btn--sm ac-done-btn is-done" type="submit" title="Mark as not completed"><i class="fa-solid fa-circle-check"></i><span>Completed</span></button>
+        {% else %}<button class="btn btn--primary btn--sm" type="submit"><i class="fa-solid fa-check"></i><span>Mark complete{% if next_lesson %} &amp; continue{% endif %}</span></button>{% endif %}
+      </form>
+      {% elif not owned %}<a class="btn btn--primary btn--sm" href="{% url 'academy:course' course.slug %}"><span>Unlock the full course</span><i class="fa-solid fa-lock-open"></i></a>{% endif %}
+    </div>
+
+    {% if lesson.body %}<div class="prose" style="margin-top:18px">{{ lesson.body|safe }}</div>{% endif %}
+
+    {% with res=lesson.resource_list %}{% if res %}
+    <h3 style="margin-top:32px;color:var(--white);font-size:17px">Downloads &amp; resources</h3>
+    <div class="ac-res">{% for r in res %}<a href="{{ r.url }}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-download"></i>{{ r.title }}<i class="fa-solid fa-arrow-up-right-from-square" style="margin-left:auto;font-size:11px"></i></a>{% endfor %}</div>
+    {% endif %}{% endwith %}
+
+    <div class="ac-lesson-nav">
+      {% if prev_lesson and owned or prev_lesson.is_preview %}<a class="btn btn--ghost btn--sm" href="{{ prev_lesson.get_url }}"><i class="fa-solid fa-arrow-left"></i><span>Previous</span></a>{% else %}<span></span>{% endif %}
+      {% if next_lesson and owned or next_lesson.is_preview %}<a class="btn btn--ghost btn--sm" href="{{ next_lesson.get_url }}"><span>Next lesson</span><i class="fa-solid fa-arrow-right"></i></a>{% endif %}
+    </div>
+  </div>
+
+  <aside class="ac-player__side" aria-label="Course contents">
+    <div class="ac-player__head">
+      <a href="{% if user.is_authenticated %}{% url 'academy:dashboard' %}{% else %}{% url 'academy:course' course.slug %}{% endif %}"><i class="fa-solid fa-arrow-left"></i> {% if user.is_authenticated %}My learning{% else %}Course overview{% endif %}</a>
+      <h2>{{ course.title }}</h2>
+      {% if owned %}<div class="ac-progress-row"><span>{{ data.done }}/{{ data.total }} completed</span><span>{{ data.percent }}%</span></div><div class="ac-progress"><span style="width:{{ data.percent }}%"></span></div>{% endif %}
+    </div>
+    {% include "academy/_curriculum.html" %}
+  </aside>
+</div>
+{% endblock %}

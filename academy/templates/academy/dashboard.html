@@ -1,0 +1,53 @@
+{% extends "academy/_base.html" %}{% load humanize %}
+{% block ac_title %}My learning{% endblock %}
+{% block content %}
+{% include "academy/_top.html" with heading="Welcome back, "|add:profile.full_name sub="Pick up where you left off, or explore something new." %}
+<section class="ac-main"><div class="container">
+  <div class="ac-stats">
+    <div class="ac-stat"><i class="fa-solid fa-book-open"></i><b>{{ stats.courses }}</b><span>Enrolled courses</span></div>
+    <div class="ac-stat"><i class="fa-solid fa-circle-check"></i><b>{{ stats.lessons }}</b><span>Lessons completed</span></div>
+    <div class="ac-stat"><i class="fa-solid fa-flag-checkered"></i><b>{{ stats.completed }}</b><span>Courses finished</span></div>
+    <div class="ac-stat"><i class="fa-solid fa-award"></i><b>{{ stats.certificates }}</b><span>Certificates</span></div>
+  </div>
+
+  {% if pending %}
+  <div class="ac-section-title"><h2>Awaiting payment confirmation</h2></div>
+  <div class="ac-card">{% for o in pending %}
+    <div class="ac-row"{% if not forloop.first %} style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)"{% endif %}>
+      <div><b style="color:var(--white)">{{ o.course_title }}</b><div class="ac-muted">Order {{ o.reference }} · Rs. {{ o.amount|floatformat:0|intcomma }} via {{ o.get_method_display }} · {{ o.created_at|naturaltime }}</div></div>
+      <span class="ac-chip ac-chip--warn"><i class="fa-regular fa-clock"></i>We're checking your payment</span>
+    </div>{% endfor %}
+    <p class="ac-muted" style="margin-top:16px">Payments are usually confirmed within a few working hours. You'll get access automatically once confirmed.</p>
+  </div>
+  {% endif %}
+
+  <div class="ac-section-title"><h2>My courses</h2></div>
+  {% if mine %}
+  <div class="ac-courses">{% for m in mine %}
+    <div class="ac-course">
+      <a class="ac-cover" href="{% url 'academy:course' m.course.slug %}">{% if m.course.cover_image %}<img src="{{ m.course.cover_image.url }}" alt="" loading="lazy">{% else %}<i class="fa-solid fa-graduation-cap ac-cover__mark" aria-hidden="true"></i>{% endif %}
+        {% if m.certificate %}<span class="ac-chip ac-chip--ok"><i class="fa-solid fa-award"></i>Completed</span>{% elif m.data.done %}<span class="ac-chip">In progress</span>{% else %}<span class="ac-chip">Not started</span>{% endif %}</a>
+      <div class="ac-course__body">
+        <h3><a href="{% url 'academy:course' m.course.slug %}">{{ m.course.title }}</a></h3>
+        <div><div class="ac-progress-row"><span>{{ m.data.done }} of {{ m.data.total }} lessons</span><span>{{ m.data.percent }}%</span></div>
+          <div class="ac-progress"><span style="width:{{ m.data.percent }}%"></span></div></div>
+        <div class="ac-course__meta">{% if m.last_at %}<span><i class="fa-regular fa-clock"></i>Last activity {{ m.last_at|naturaltime }}</span>{% endif %}
+          {% if m.access.expires_at %}<span><i class="fa-regular fa-calendar"></i>Access until {{ m.access.expires_at|date:"j M Y" }}</span>{% endif %}</div>
+        <div class="ac-course__foot">
+          {% if m.next %}<a class="btn btn--primary btn--sm" href="{{ m.next.get_url }}"><span>{% if m.data.done %}Continue{% else %}Start course{% endif %}</span><i class="fa-solid fa-play"></i></a>
+          {% elif m.certificate %}<a class="btn btn--ghost btn--sm" href="{{ m.certificate.get_url }}"><i class="fa-solid fa-award"></i><span>View certificate</span></a>
+          {% else %}<a class="btn btn--ghost btn--sm" href="{% url 'academy:course' m.course.slug %}"><span>Open course</span></a>{% endif %}
+        </div>
+      </div>
+    </div>{% endfor %}
+  </div>
+  {% else %}
+  <div class="ac-empty"><i class="fa-solid fa-book-open-reader"></i><h3>You haven't enrolled in a course yet</h3><p>Browse the courses below and start learning today.</p></div>
+  {% endif %}
+
+  {% if catalog %}
+  <div class="ac-section-title"><h2>Explore courses</h2><a class="link-arrow" href="{% url 'courses' %}">All Xenex courses <i class="fa-solid fa-arrow-right"></i></a></div>
+  <div class="ac-courses">{% for c in catalog %}{% include "academy/_course_card.html" %}{% endfor %}</div>
+  {% endif %}
+</div></section>
+{% endblock %}

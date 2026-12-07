@@ -1,0 +1,96 @@
+{% extends "control/base.html" %}
+{% load humanize %}
+{% block content %}
+<div class="xv-page-head">
+  <div><h1>Media library</h1>
+    <p>{{ all_count }} file{{ all_count|pluralize }} · {{ total_size|filesizeformat }} · {{ unused }} not used anywhere</p></div>
+  {% if can_add %}
+  <div class="xv-page-actions">
+    <button class="btn btn-primary" type="button" data-bs-toggle="collapse" data-bs-target="#xvUpload" aria-expanded="false"><i class="bi bi-cloud-arrow-up"></i> Upload images</button>
+  </div>
+  {% endif %}
+</div>
+
+{% if can_add %}
+<form id="xvUpload" class="collapse xv-card mb-3" method="post" action="{% url 'control:media_upload' %}" enctype="multipart/form-data">{% csrf_token %}
+  <div class="xv-card-body">
+    <label class="xv-drop" for="xvFiles">
+      <i class="bi bi-cloud-arrow-up"></i>
+      <b>Drop images here or click to choose</b>
+      <span>JPG, PNG, WebP or GIF · up to 4 MB each · up to 10 at a time</span>
+      <input id="xvFiles" type="file" name="files" accept="image/jpeg,image/png,image/webp,image/gif" multiple required>
+      <span class="xv-drop-list" id="xvFileList"></span>
+    </label>
+    <div class="d-flex flex-wrap gap-2 align-items-end mt-3">
+      <div class="xv-field"><label class="form-label" for="upCat">Category</label>
+        <select id="upCat" name="category" class="form-select">{% for v, l in categories %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></div>
+      <button class="btn btn-primary" type="submit"><i class="bi bi-upload"></i> Upload</button>
+    </div>
+  </div>
+</form>
+{% endif %}
+
+<div class="xv-card">
+  <form class="xv-toolbar" method="get">
+    <div class="xv-filter-search"><i class="bi bi-search"></i><input class="form-control" type="search" name="q" value="{{ q }}" placeholder="Search file name, title or alt text" aria-label="Search files"></div>
+    <select class="form-select" name="kind" aria-label="Type"><option value="">Type: all</option><option value="image"{% if kind == "image" %} selected{% endif %}>Images</option><option value="document"{% if kind == "document" %} selected{% endif %}>Documents</option></select>
+    <select class="form-select" name="state" aria-label="Usage"><option value="">Usage: all</option><option value="used"{% if state == "used" %} selected{% endif %}>In use</option><option value="unused"{% if state == "unused" %} selected{% endif %}>Not used</option></select>
+    <select class="form-select" name="category" aria-label="Category"><option value="">Category: all</option>{% for v, l in categories %}<option value="{{ v }}"{% if category == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+    <button class="btn btn-light border" type="submit"><i class="bi bi-funnel"></i> Apply</button>
+    <span class="ms-auto small text-muted">{{ total }} result{{ total|pluralize }}</span>
+  </form>
+
+  {% if page_obj.object_list %}
+  <div class="xv-media-grid">
+    {% for f in page_obj.object_list %}
+    <article class="xv-media">
+      <a class="xv-media-thumb" href="{{ f.url }}" target="_blank" rel="noopener" title="Open full size">
+        {% if f.kind == "image" %}<img src="{{ f.url }}" alt="{{ f.asset.alt_text|default:'' }}" loading="lazy">{% else %}<i class="bi bi-file-earmark-text"></i>{% endif %}
+      </a>
+      <div class="xv-media-body">
+        <div class="t" title="{{ f.name }}">{{ f.title }}</div>
+        <div class="meta">{{ f.size|filesizeformat }}{% if f.asset.width %} · {{ f.asset.width }}×{{ f.asset.height }}{% endif %} · {{ f.source|capfirst }}</div>
+        <div class="mt-1">
+          {% if f.used %}
+            <span class="badge rounded-pill text-bg-success badge-status" data-bs-toggle="tooltip" data-bs-title="{% for label, u in f.used %}{{ label }}{% if not forloop.last %}, {% endif %}{% endfor %}">In use · {{ f.used|length }}</span>
+          {% else %}<span class="badge rounded-pill text-bg-secondary badge-status">Not used</span>{% endif %}
+          {% if f.asset %}<span class="badge rounded-pill text-bg-primary badge-status">{{ f.asset.get_category_display }}</span>{% endif %}
+        </div>
+        <div class="xv-media-actions">
+          <button type="button" class="btn btn-sm btn-light border" data-copy="{{ f.url }}" title="Copy link"><i class="bi bi-link-45deg"></i> Copy link</button>
+          {% if f.used %}<div class="dropdown d-inline-block"><button class="btn btn-sm btn-light border" data-bs-toggle="dropdown" aria-expanded="false" title="Where it's used"><i class="bi bi-diagram-2"></i></button>
+            <ul class="dropdown-menu">{% for label, u in f.used %}<li>{% if u %}<a class="dropdown-item" href="{{ u }}">{{ label }}</a>{% else %}<span class="dropdown-item-text small">{{ label }}</span>{% endif %}</li>{% endfor %}</ul></div>{% endif %}
+          {% if f.asset and can_change %}<button class="btn btn-sm btn-light border" type="button" data-bs-toggle="collapse" data-bs-target="#det{{ f.asset.pk }}" title="Edit details"><i class="bi bi-pencil"></i></button>{% endif %}
+          {% if can_delete and not f.used and f.source == "uploaded" %}
+          <form method="post" action="{% url 'control:media_delete' %}" class="d-inline">{% csrf_token %}<input type="hidden" name="name" value="{{ f.name }}">
+            <button class="btn btn-sm btn-outline-danger" type="submit" title="Delete" data-confirm="Delete {{ f.title }}? This can't be undone." data-confirm-style="btn-danger" data-confirm-label="Delete"><i class="bi bi-trash"></i></button></form>
+          {% endif %}
+        </div>
+        {% if f.asset and can_change %}
+        <form id="det{{ f.asset.pk }}" class="collapse mt-2 d-grid gap-2" method="post" action="{% url 'control:media_update' f.asset.pk %}">{% csrf_token %}
+          <input type="hidden" name="back" value="{{ request.get_full_path }}">
+          <input class="form-control form-control-sm" name="title" value="{{ f.asset.title }}" placeholder="Title" aria-label="Title" maxlength="150">
+          <input class="form-control form-control-sm" name="alt_text" value="{{ f.asset.alt_text }}" placeholder="Alt text (describe the image)" aria-label="Alt text" maxlength="200">
+          <select class="form-select form-select-sm" name="category" aria-label="Category">{% for v, l in categories %}<option value="{{ v }}"{% if f.asset.category == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+          <button class="btn btn-sm btn-primary" type="submit">Save details</button>
+        </form>
+        {% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% if page_obj.paginator.num_pages > 1 %}
+  <div class="xv-pagination">
+    <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    <nav><ul class="pagination pagination-sm mb-0">
+      {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?{{ querystring }}&page={{ page_obj.previous_page_number }}">Previous</a></li>{% endif %}
+      {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?{{ querystring }}&page={{ page_obj.next_page_number }}">Next</a></li>{% endif %}
+    </ul></nav>
+  </div>
+  {% endif %}
+  {% else %}
+  <div class="xv-empty"><i class="bi bi-images"></i>No files match these filters.</div>
+  {% endif %}
+</div>
+<p class="small text-muted mt-3 mb-0"><i class="bi bi-info-circle"></i> Files in use can't be deleted. Replace them on the item that uses them first. Files bundled with the website are read-only. Application CVs are private and never shown here.</p>
+{% endblock %}

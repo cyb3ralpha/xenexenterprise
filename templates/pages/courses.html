@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Our Courses - Xenex{% endblock %}
+{% block description %}Xenex offers expert-led training programs in AI, Cyber Security, Web Development, and more.{% endblock %}
+{% block keywords %}Courses, Training, AI, Cyber Security, Web Development, Xenex{% endblock %}
+{% block content %}
+{% include "partials/page_hero.html" with crumb="Courses" eyebrow="Learn with Xenex" ptitle="Our Courses" sub="Career-focused training in AI, cyber security, development and digital skills, taught by practising engineers. Join a classroom batch or learn online in Xenex Academy." %}
+
+<section class="section">
+  <div class="container">
+    {% if courses %}
+    <div class="igrid">{% for c in courses %}{% include "partials/course_card.html" %}{% endfor %}</div>
+    {% else %}
+    <div class="empty reveal"><span class="empty__icon"><i class="fa-solid fa-graduation-cap"></i></span><h3>New courses are coming soon</h3><p><a href="{% url 'newsletter' %}">Subscribe to our newsletter</a> to hear about them first.</p></div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="cta-band"><div class="container"><div class="cta-band__inner">
+  <span class="eyebrow">Ready to start learning?</span>
+  <h2 data-split>Choose a course that fits your goals.</h2>
+  <div class="reveal"><p>Learn online at your own pace in Xenex Academy, or apply for a classroom batch and our team will contact you within 24 hours.</p>
+    <div class="btn-row"><a class="btn btn--primary" href="{% url 'academy:dashboard' %}"><span>Learn online</span><i class="fa-solid fa-circle-play"></i></a><a class="btn btn--ghost" href="{% url 'enroll' %}"><span>Apply for a batch</span></a><a class="btn btn--ghost" href="{% url 'contact' %}?subject=Course+Enrollment"><span>Ask a question</span></a></div>
+  </div>
+</div></div></section>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "control/base.html" %}
+{% block content %}
+<div class="xv-page-head">
+  <div><h1>Administrators</h1><p>People who can log in to this dashboard, and their roles.</p></div>
+  {% if can_manage %}<div class="xv-page-actions"><a class="btn btn-primary" href="{% url 'control:admin_add' %}"><i class="bi bi-person-plus"></i> Add administrator</a></div>{% endif %}
+</div>
+<div class="xv-card">
+  <form class="xv-toolbar" method="get"><div class="xv-filter-search"><i class="bi bi-search"></i><input class="form-control" type="search" name="q" value="{{ q }}" placeholder="Search by name, username or email" aria-label="Search"></div></form>
+  {% if people %}
+  <div class="table-responsive d-none d-md-block">
+    <table class="table table-hover xv-table">
+      <thead><tr><th>Name</th><th>Username</th><th>Email</th><th>Role</th><th>2FA</th><th>Status</th><th>Last login</th><th></th></tr></thead>
+      <tbody>{% for p in people %}
+        <tr><td class="xv-title-cell"><span class="xv-avatar me-2">{{ p.u.get_full_name|default:p.u.username|slice:":1"|upper }}</span>{{ p.u.get_full_name|default:"—" }}</td>
+          <td>{{ p.u.username }}</td><td>{{ p.u.email|default:"—" }}</td><td><span class="xv-role-pill">{{ p.role }}</span></td>
+          <td>{% if p.two_factor %}<i class="bi bi-shield-check text-success" title="Two-factor login on"></i><span class="visually-hidden">On</span>{% else %}<span class="text-muted small">Off</span>{% endif %}</td>
+          <td>{% if p.u.is_active %}<span class="badge rounded-pill badge-status text-bg-success">Active</span>{% else %}<span class="badge rounded-pill badge-status text-bg-secondary">Deactivated</span>{% endif %}</td>
+          <td>{{ p.u.last_login|date:"d M Y, H:i"|default:"Never" }}</td>
+          <td class="text-end">{% if can_manage and not p.u.is_superuser or can_manage and request.user.is_superuser %}<a class="btn btn-sm btn-light border" href="{% url 'control:admin_edit' p.u.pk %}">Manage</a>{% endif %}</td></tr>
+      {% endfor %}</tbody>
+    </table>
+  </div>
+  <ul class="xv-mobile-list d-md-none">{% for p in people %}
+    <li><span class="xv-avatar">{{ p.u.get_full_name|default:p.u.username|slice:":1"|upper }}</span>
+      <div class="main"><span class="fw-semibold d-block">{{ p.u.get_full_name|default:p.u.username }}</span><div class="sub">{{ p.u.email|default:p.u.username }}</div>
+        <div class="badges"><span class="xv-role-pill">{{ p.role }}</span>{% if not p.u.is_active %}<span class="badge rounded-pill badge-status text-bg-secondary">Deactivated</span>{% endif %}</div></div>
+      {% if can_manage and not p.u.is_superuser or can_manage and request.user.is_superuser %}<a class="btn btn-sm btn-light border" href="{% url 'control:admin_edit' p.u.pk %}" aria-label="Manage"><i class="bi bi-chevron-right"></i></a>{% endif %}</li>
+  {% endfor %}</ul>
+  {% else %}<div class="xv-empty"><i class="bi bi-people"></i>No administrators found.</div>{% endif %}
+</div>
+{% endblock %}

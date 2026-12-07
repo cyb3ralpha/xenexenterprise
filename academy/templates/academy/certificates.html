@@ -1,0 +1,13 @@
+{% extends "academy/_base.html" %}
+{% block ac_title %}Certificates{% endblock %}
+{% block content %}
+{% include "academy/_top.html" with heading="Your certificates" sub="Finish every lesson in a course to earn its certificate. Share the link and anyone can verify it." %}
+<section class="ac-main"><div class="container">
+  {% if certs %}<div class="ac-courses">{% for c in certs %}
+    <a class="ac-course" href="{{ c.get_url }}"><div class="ac-cover"><i class="fa-solid fa-award ac-cover__mark" aria-hidden="true"></i><span class="ac-chip{% if c.is_revoked %} ac-chip--bad{% else %} ac-chip--ok{% endif %}">{% if c.is_revoked %}Revoked{% else %}Verified{% endif %}</span></div>
+      <div class="ac-course__body"><h3>{{ c.course_title }}</h3><div class="ac-course__meta"><span><i class="fa-regular fa-calendar"></i>Issued {{ c.issued_at|date:"j M Y" }}</span><span><i class="fa-solid fa-hashtag"></i>{{ c.code }}</span></div>
+      <div class="ac-course__foot"><span class="link-arrow">View &amp; print <i class="fa-solid fa-arrow-right"></i></span></div></div></a>
+  {% endfor %}</div>
+  {% else %}<div class="ac-empty"><i class="fa-solid fa-award"></i><h3>No certificates yet</h3><p>Complete all lessons in a course to earn one.</p></div>{% endif %}
+</div></section>
+{% endblock %}

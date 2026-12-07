@@ -1,0 +1,55 @@
+{% load static %}
+<footer class="site-footer">
+  <span class="fx fx-dots" aria-hidden="true"></span>
+  <div class="footer-word" aria-hidden="true" data-observe>XENEX</div>
+  <div class="container footer-grid">
+    <div class="footer-brand reveal">
+      <a href="{% url 'home' %}" class="footer-logo" aria-label="{{ site.company_name }} home"><img src="{% static 'logo/xenex-logo-sm.png' %}" alt="{{ site.company_name }}" loading="lazy" width="320" height="108"></a>
+      <p class="footer-tagline">{{ site.tagline }}.</p>
+      <p class="footer-desc">{{ site.footer_text }} AI, cyber security, web development, digital marketing and hands-on training from Pakistan.</p>
+      <div class="socials" aria-label="Social media">
+        {% for name, icon, url in social_links %}<a href="{{ url }}"{% if url != "#" %} target="_blank" rel="noopener noreferrer"{% endif %} aria-label="{{ name }}"><i class="{{ icon }}" aria-hidden="true"></i></a>{% endfor %}
+      </div>
+    </div>
+    <div class="footer-col reveal" style="--i:1">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="{% url 'about' %}">About Xenex</a></li>
+        <li><a href="{% url 'courses' %}">Courses</a></li>
+        <li><a href="{% url 'academy:dashboard' %}">Xenex Academy</a></li>
+        <li><a href="{% url 'blog' %}">Blog</a></li>
+        <li><a href="{% url 'newsletter' %}">Newsletter</a></li>
+        <li><a href="{% url 'contact' %}">Contact</a></li>
+      </ul>
+    </div>
+    <div class="footer-col reveal" style="--i:2">
+      <h4>Services</h4>
+      <ul>
+        {% for s in nav_services|slice:":5" %}<li><a href="{{ s.get_url }}">{{ s.name }}</a></li>{% empty %}<li><a href="{% url 'services' %}">All services</a></li>{% endfor %}
+      </ul>
+    </div>
+    <div class="footer-col footer-contact reveal" style="--i:3">
+      <h4>Work With Us</h4>
+      <ul>
+        <li><a href="{% url 'inquiry' %}">Start a project</a></li>
+        <li><a href="{% url 'enroll' %}">Enroll in a course</a></li>
+        <li><a href="{% url 'academy:login' %}">Student sign in</a></li>
+        <li><a href="{% url 'contact' %}?subject=Partnership">Partner with us</a></li>
+        <li><i class="fa-solid fa-phone"></i><a href="tel:{{ site.phone_link }}">{{ site.phone }}</a></li>
+        <li><i class="fa-solid fa-envelope"></i><a href="mailto:{{ site.email }}">{{ site.email }}</a></li>
+      </ul>
+      <form class="newsletter" method="post" action="{% url 'newsletter' %}">{% csrf_token %}{% include "partials/honeypot.html" %}
+        <label for="nl-email" class="sr-only">Email address</label>
+        <input id="nl-email" type="email" name="email" placeholder="Get updates by email" required maxlength="190" autocomplete="email">
+        <button type="submit" aria-label="Subscribe"><i class="fa-solid fa-arrow-right"></i></button>
+      </form>
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    <p>&copy; {% now "Y" %} {{ site.company_name }}. All rights reserved.</p>
+    <nav aria-label="Legal navigation">
+      <a href="{% url 'privacy' %}">Privacy</a>
+      <a href="{% url 'terms' %}">Terms</a>
+    </nav>
+  </div>
+</footer>

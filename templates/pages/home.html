@@ -1,0 +1,208 @@
+{% extends "base.html" %}{% load static humanize xenex_extras %}
+{% block bodyclass %}home{% endblock %}
+{% block content %}
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <span class="fx fx-grid" data-follow aria-hidden="true"></span>
+  <span class="fx fx-vignette" aria-hidden="true"></span>
+  <span class="fx fx-orb fx-orb--a" aria-hidden="true"></span>
+  <span class="fx fx-orb fx-orb--b" aria-hidden="true"></span>
+  <span class="fx fx-scan" aria-hidden="true"></span>
+  <div class="container hero__inner">
+    <div class="hero__grid">
+      <div class="hero__text">
+        <h1 class="hero__title">
+          <span class="hl" data-in style="--d:.25">Your vision.</span>
+          <span class="hl hl--accent" data-in style="--d:.39">Our</span>
+          <span class="hl" data-in style="--d:.53">technology.</span>
+        </h1>
+        <p class="hero__lead" data-in style="--d:.75">Xenex designs, builds and secures software for growing businesses, from AI and cyber security to web platforms and digital growth. We also train the engineers of tomorrow through Xenex Academy.</p>
+        <div class="btn-row" data-in style="--d:.9">
+          <a class="btn btn--primary" data-magnetic href="{% url 'inquiry' %}">Start a Project <i class="fa-solid fa-arrow-right"></i></a>
+          <a class="btn btn--ghost" href="{% url 'academy:dashboard' %}"><i class="fa-solid fa-graduation-cap"></i> Explore the Academy</a>
+        </div>
+        <ul class="hero__proof" data-in style="--d:1.05">
+          <li><i class="fa-solid fa-shield-halved"></i>Secure by design</li>
+          <li><i class="fa-solid fa-gauge-high"></i>Agile, sprint-based delivery</li>
+          <li><i class="fa-solid fa-graduation-cap"></i>Hands-on online courses</li>
+        </ul>
+      </div>
+      <div class="hero__visual" data-in style="--d:.35">
+        <div class="heromark" data-heromark aria-hidden="true">
+          <span class="heromark__ring heromark__ring--1"></span>
+          <span class="heromark__ring heromark__ring--2"></span>
+          <span class="heromark__ring heromark__ring--3"></span>
+          <span class="heromark__glow"></span>
+          <div class="heromark__stage"><div class="heromark__spin" data-heromark-spin><svg class="heromark__img heromark__svg" viewBox="-8 -8 200 184" fill="none" aria-hidden="true" focusable="false">
+            <defs>
+              <clipPath id="hmClip"><rect x="-8" y="0" width="200" height="168"/></clipPath>
+              <mask id="hmGap" maskUnits="userSpaceOnUse" x="-8" y="-8" width="200" height="184"><rect x="-8" y="-8" width="200" height="184" fill="#fff"/><circle cx="91.5" cy="13.5" r="100" fill="#000"/></mask>
+            </defs>
+            <g clip-path="url(#hmClip)" stroke-width="36">
+              <path class="hm-stroke hm-stroke--3" mask="url(#hmGap)" stroke="#FD5F00" pathLength="1" d="M65.1 86.2 A70 70 0 0 0 54 212.6"/>
+              <path class="hm-stroke hm-stroke--2" stroke="#7F00D9" pathLength="1" d="M107.1 84.4 A70 70 0 0 1 124 212.6"/>
+              <path class="hm-stroke hm-stroke--1" stroke="#7F00D9" pathLength="1" d="M27.8 -20 A72 72 0 1 0 155.2 -20"/>
+            </g>
+          </svg></div></div>
+          {% for sp in "012345" %}<span class="heromark__spark" style="--x:{{ forloop.counter0|add:1 }}0%;--y:{{ forloop.counter }}0%;--d:.{{ forloop.counter0 }}s"></span>{% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+  <a class="scroll-cue" href="#services" aria-label="Scroll to content"><span class="mouse"></span>Scroll</a>
+</section>
+
+<!-- SERVICES: pinned horizontal panels -->
+{% if services %}
+<section class="hpin" id="services" data-hpin style="--n:{{ services|length }}">
+  <div class="hpin__sticky">
+    <div class="pinbar">
+      <div class="pinbar__title"><span class="kicker">What we do</span><span class="pinbar__h">Technology solutions for real business needs.</span></div>
+      <div class="pinbar__prog">
+        <div class="pinbar__dots">{% for s in services %}<span class="{% if forloop.first %}on{% endif %}" style="--ac:{{ accents|first|first }}"></span>{% endfor %}</div>
+        <span class="pinbar__count"><b data-pin-cur>01</b> / {{ services|length|stringformat:"02d" }}</span>
+      </div>
+    </div>
+    <div class="hpin__track" data-hpin-track>
+      {% for s in services %}{% with ac=accents|index:forloop.counter0 %}
+      <article class="panel" style="--ac:{{ ac.0 }};--rgb:{{ ac.1 }}">
+        <span class="panel__grid" aria-hidden="true"></span><span class="panel__glow" aria-hidden="true"></span>
+        <span class="panel__big" aria-hidden="true">{{ forloop.counter|stringformat:"02d" }}</span>
+        <div class="panel__inner">
+          <div class="panel__left">
+            <div class="panel__meta"><span class="panel__num">{{ forloop.counter|stringformat:"02d" }}</span><span class="panel__rule"></span><span class="panel__label">{{ s.category|default:"Technology" }}</span></div>
+            <h2 class="panel__h"><span>{{ s.name }}</span></h2>
+            <p class="panel__p">{{ s.description }}</p>
+            <a class="acbtn" data-magnetic href="{{ s.get_url }}">Learn more <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+          <div class="tiltcard" data-tilt>
+            <span class="tiltcard__spot" aria-hidden="true"></span><span class="tiltcard__top" aria-hidden="true"></span>
+            <span class="tiltcard__icon"><i class="fa-solid {{ s.icon_class }}"></i></span>
+            <h3>{{ s.name }}</h3>
+            {% with feats=s.feature_list|slice:":5" %}{% if feats %}<ul class="tiltcard__list">{% for f in feats %}<li><span class="ck"><i class="fa-solid fa-check"></i></span>{{ f }}{% if forloop.first %}<em class="tag">Core</em>{% endif %}</li>{% endfor %}</ul>{% endif %}{% endwith %}
+            <a class="acbtn acbtn--sm" href="{% url 'inquiry_service' s.slug %}">Start a project <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+        </div>
+      </article>
+      {% endwith %}{% endfor %}
+    </div>
+    <div class="pincue" data-pin-cue aria-hidden="true"><span>Scroll to explore</span>
+      <svg width="18" height="26" viewBox="0 0 18 26" fill="none"><rect x="6.5" y="1" width="5" height="9" rx="2.5" stroke="rgba(18,11,36,.25)" stroke-width="1.4"/><circle class="pincue__dot" cx="9" cy="4.5" r="1.5" fill="rgba(18,11,36,.4)"/><path d="M9 15v7M6.5 19.5l2.5 2.5 2.5-2.5" stroke="rgba(18,11,36,.25)" stroke-width="1.4" stroke-linecap="round"/></svg>
+    </div>
+  </div>
+</section>
+{% else %}
+<section class="section section--line" id="services">
+  <div class="container">
+    <div class="shead"><span class="kicker reveal">What we do</span><h2 class="reveal" style="--i:1">Our services.</h2></div>
+    <div class="igrid">
+      {% for icon, name, text in fallback_services %}
+      <a class="icard reveal" style="--i:{{ forloop.counter0 }}" href="{% url 'services' %}">
+        <span class="icard__go" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+        <span class="icard__num">{{ forloop.counter|stringformat:"02d" }}</span>
+        <i class="fa-solid {{ icon }} icard__icon" aria-hidden="true"></i><h3>{{ name }}</h3><p>{{ text }}</p>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- PROCESS: pinned stacked cards -->
+<section class="vpin" id="process" data-vpin style="--n:{{ process|length }}">
+  <div class="vpin__sticky">
+    <div class="pinbar">
+      <div class="pinbar__title"><span class="kicker">Our Process</span><span class="pinbar__h">A smarter way to build.</span></div>
+      <div class="pinbar__prog"><div class="pinbar__dots">{% for f in process %}<span class="{% if forloop.first %}on{% endif %}" style="--ac:{{ accents|first|first }}"></span>{% endfor %}</div><span class="pinbar__count"><b data-pin-cur>01</b> / {{ process|length|stringformat:"02d" }}</span></div>
+    </div>
+    <div class="vpin__stack">
+      {% for f in process %}{% with ac=accents|index:forloop.counter0 %}
+      <article class="scard{% if forloop.first %} is-on{% endif %}" data-scard style="--ac:{{ ac.0 }};--rgb:{{ ac.1 }};z-index:{{ forloop.counter }}">
+        <span class="scard__pattern" aria-hidden="true"></span>
+        <div class="scard__body">
+          <div class="scard__left">
+            <span class="scard__tag"><span></span>Step</span>
+            <div class="scard__num">{{ forloop.counter|stringformat:"02d" }}</div>
+            <div class="scard__sub">{{ f.3.0 }} &amp; more</div>
+            <span class="scard__bar"></span>
+            <h3>{{ f.1 }}</h3><p>{{ f.2 }}</p>
+          </div>
+          <div class="scard__art" aria-hidden="true"><span class="scard__ring"></span><span class="scard__ring scard__ring--2"></span><i class="fa-solid {{ f.0 }}"></i></div>
+        </div>
+        <div class="scard__foot"><ul>{% for tp in f.3 %}<li>{{ tp }}</li>{% endfor %}</ul><span class="scard__count">{{ forloop.counter|stringformat:"02d" }} / {{ process|length|stringformat:"02d" }}</span></div>
+      </article>
+      {% endwith %}{% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- PHILOSOPHY: bento -->
+<section class="section section--line" id="philosophy">
+  <div class="container">
+    <div class="shead shead--split">
+      <div><span class="kicker reveal">Our Philosophy</span><h2 class="reveal" style="--i:1">Technology that makes business stronger.</h2><p class="reveal" style="--i:2">Safer, more capable and never harder to operate.</p></div>
+      <a class="btn btn--ghost btn--sm reveal" href="{% url 'about' %}">Build with us <i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+    <div class="bento">
+      {% for f in philosophy %}
+      <article class="tile reveal{% if forloop.first %} tile--tall{% elif forloop.last %} tile--wide{% endif %}" style="--i:{{ forloop.counter0 }}" tabindex="0">
+        <div class="tile__art" aria-hidden="true"><i class="fa-solid {{ f.0 }}"></i></div>
+        <span class="tile__shade"></span><span class="tile__hover"></span>
+        <span class="tile__go" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+        <div class="tile__body"><h3 class="tile__name">{{ f.1 }}</h3><div class="tile__more"><h3>{{ f.1 }}</h3><p>{{ f.2 }}</p></div></div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ACADEMY -->
+<section class="section section--line acad" id="academy">
+  <span class="fx fx-grid fx-grid--soft" aria-hidden="true"></span>
+  <div class="container acad__grid">
+    <div>
+      <span class="kicker reveal">Courses &amp; Xenex Academy</span>
+      <h2 data-split>Learn online. <em>At your own pace.</em></h2>
+      <p class="lede reveal">Practical video courses taught by the engineers who build and secure real systems at Xenex. Buy once, learn anywhere and earn a certificate anyone can verify.</p>
+      <ul class="acad__list reveal">
+        <li><i class="fa-solid fa-circle-play"></i><div><b>On-demand video lessons</b><span>Watch, pause and rewatch on any device.</span></div></li>
+        <li><i class="fa-solid fa-list-check"></i><div><b>Progress tracking</b><span>Pick up exactly where you left off.</span></div></li>
+        <li><i class="fa-solid fa-award"></i><div><b>Verifiable certificates</b><span>Share them on LinkedIn and with employers.</span></div></li>
+      </ul>
+      <div class="btn-row reveal"><a class="btn btn--primary" href="{% url 'academy:dashboard' %}"><span>Browse online courses</span><i class="fa-solid fa-arrow-right"></i></a><a class="btn btn--ghost" href="{% url 'courses' %}"><span>Classroom courses</span></a></div>
+    </div>
+    <div class="acad__mock reveal" aria-hidden="true">
+      <div class="acad__bar"><span></span><span></span><span></span><b>xenex.com/academy</b></div>
+      <div class="acad__video"><i class="fa-solid fa-play"></i></div>
+      <div class="acad__rows">
+        <div class="acad__row is-done"><i class="fa-solid fa-check"></i><span>Introduction &amp; lab setup</span><small>12 min</small></div>
+        <div class="acad__row is-done"><i class="fa-solid fa-check"></i><span>Core concepts</span><small>24 min</small></div>
+        <div class="acad__row is-now"><i class="fa-solid fa-play"></i><span>Hands-on project</span><small>31 min</small></div>
+        <div class="acad__row"><i class="fa-solid fa-lock"></i><span>Final assessment</span><small>18 min</small></div>
+      </div>
+      <div class="acad__prog"><span style="width:62%"></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- INDUSTRIES -->
+<section class="section section--line" id="industries">
+  <div class="container split split--center">
+    <div><span class="kicker">Industries</span><h2 data-split>Technology built for <em>different challenges.</em></h2><p class="lede reveal">We adapt technology strategies to different business environments, from early-stage startups to established enterprises.</p></div>
+    <div class="tagrow reveal" style="justify-content:flex-start">{% for i in industries %}<span>{{ i }}</span>{% endfor %}</div>
+  </div>
+</section>
+
+<!-- BLOG -->
+{% if posts %}
+<section class="section section--line" id="blog">
+  <div class="container">
+    <div class="shead shead--split"><div><span class="kicker reveal">From the blog</span><h2 class="reveal" style="--i:1">Insights &amp; updates.</h2></div><a class="btn btn--ghost btn--sm reveal" href="{% url 'blog' %}">All posts <i class="fa-solid fa-arrow-right"></i></a></div>
+    <div class="grid grid--3">{% for post in posts %}{% include "partials/post_card.html" %}{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+
+{% include "partials/cta_band.html" %}
+{% endblock %}

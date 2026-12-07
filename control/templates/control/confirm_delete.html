@@ -1,0 +1,16 @@
+{% extends "control/base.html" %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-12 col-md-8 col-xl-6">
+  <div class="xv-card">
+    <div class="xv-card-head"><h2><i class="bi bi-exclamation-triangle text-danger"></i> Delete {{ m.singular }}?</h2></div>
+    <div class="xv-card-body">
+      <p>You're about to permanently delete <strong>{{ obj }}</strong>. This can't be undone.</p>
+      {% if related %}<div class="alert alert-warning mb-3">This will also delete: {{ related|join:", " }}.</div>{% endif %}
+      <form method="post" class="d-flex flex-wrap gap-2">{% csrf_token %}
+        <a class="btn btn-light border" href="{% url 'control:edit' m.key obj.pk %}">Cancel</a>
+        <button class="btn btn-danger" type="submit"><i class="bi bi-trash"></i> Yes, delete it</button>
+      </form>
+    </div>
+  </div>
+</div></div>
+{% endblock %}

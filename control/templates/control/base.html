@@ -1,0 +1,136 @@
+{% load static %}<!doctype html>
+<html lang="en" data-bs-theme="light">
+<head>
+<script>(function(){try{var t=localStorage.getItem("xv-theme");if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-bs-theme",t);}catch(e){}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{% if page_title %}{{ page_title }} · {% endif %}Xenex Dashboard</title>
+<link rel="icon" href="{% static 'icons/favicon.ico' %}" sizes="any"><link rel="icon" type="image/svg+xml" href="{% static 'icons/icon.svg' %}">
+<link rel="stylesheet" href="{% static 'control/vendor/bootstrap.min.css' %}">
+<link rel="stylesheet" href="{% static 'control/vendor/bootstrap-icons.min.css' %}">
+<link rel="stylesheet" href="{% static 'control/control.css' %}">
+{% block head %}{% endblock %}
+</head>
+<body class="xv">
+<a class="visually-hidden-focusable btn btn-primary position-absolute m-2" style="z-index:2000" href="#main">Skip to content</a>
+
+{# ------------------------------------------------ sidebar (fixed on desktop, off-canvas drawer on mobile) #}
+<aside class="xv-sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="xvSidebar" aria-label="Main navigation">
+  <div class="xv-brand">
+    <a href="{% url 'control:overview' %}" class="xv-brand-link" aria-label="Xenex dashboard home">
+      <img src="{% static 'logo/xenex-logo-light-sm.png' %}" alt="Xenex Enterprise" class="xv-logo-full">
+      <img src="{% static 'logo/xenex-mark-sm.png' %}" alt="Xenex" class="xv-logo-mark">
+    </a>
+    <button type="button" class="btn-close btn-close-white d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#xvSidebar" aria-label="Close menu"></button>
+  </div>
+  <nav class="xv-nav">
+    {% for group in nav %}
+      <div class="xv-nav-group">
+        {% if group.name != "Overview" %}<div class="xv-nav-heading">{{ group.name }}</div>{% endif %}
+        {% for item in group.items %}
+          <a href="{{ item.url }}" class="xv-nav-link{% if item.active %} active{% endif %}"
+             {% if item.active %}aria-current="page"{% endif %} data-bs-title="{{ item.label }}">
+            <i class="bi {{ item.icon }}"></i><span>{{ item.label }}</span>{% if item.count %}<b class="xv-nav-count" aria-label="{{ item.count }} new">{{ item.count }}</b>{% endif %}
+          </a>
+        {% endfor %}
+      </div>
+    {% endfor %}
+    <form method="post" action="{% url 'control:logout' %}" class="xv-nav-group">{% csrf_token %}
+      <button type="submit" class="xv-nav-link w-100 border-0 bg-transparent text-start" data-bs-title="Log out"><i class="bi bi-box-arrow-right"></i><span>Log out</span></button>
+    </form>
+  </nav>
+  <div class="xv-sidebar-foot d-none d-lg-flex">
+    <button type="button" class="xv-collapse-btn" id="xvCollapse" aria-label="Collapse menu" title="Collapse menu">
+      <i class="bi bi-chevron-double-left"></i><span>Collapse</span>
+    </button>
+  </div>
+</aside>
+
+<div class="xv-main">
+  {# ------------------------------------------------ top bar #}
+  <header class="xv-topbar">
+    <button class="btn xv-icon-btn d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#xvSidebar" aria-controls="xvSidebar" aria-label="Open menu">
+      <i class="bi bi-list fs-4"></i>
+    </button>
+    <div class="xv-topbar-title">
+      <nav aria-label="breadcrumb" class="d-none d-md-block">
+        <ol class="breadcrumb mb-0">
+          <li class="breadcrumb-item"><a href="{% url 'control:overview' %}">Dashboard</a></li>
+          {% for label, url in crumbs %}
+            {% if url %}<li class="breadcrumb-item"><a href="{{ url }}">{{ label }}</a></li>
+            {% else %}<li class="breadcrumb-item{% if forloop.last %} active{% endif %}" {% if forloop.last %}aria-current="page"{% endif %}>{{ label }}</li>{% endif %}
+          {% endfor %}
+        </ol>
+      </nav>
+      <div class="fw-semibold text-truncate d-md-none">{{ page_title|default:"Dashboard" }}</div>
+    </div>
+    <form class="xv-search d-none d-md-flex" action="{% url 'control:search' %}" role="search">
+      <i class="bi bi-search"></i>
+      <input class="form-control" type="search" name="q" id="xvGlobalSearch" placeholder="Search records…" aria-label="Search records" value="{{ q|default:'' }}">
+      <kbd>/</kbd>
+    </form>
+    <a class="btn xv-icon-btn d-md-none" href="{% url 'control:search' %}" aria-label="Search"><i class="bi bi-search"></i></a>
+    <button class="btn xv-icon-btn" type="button" id="xvTheme" title="Switch light / dark mode" aria-label="Switch light / dark mode">
+      <i class="bi bi-moon xv-theme-dark"></i><i class="bi bi-sun xv-theme-light"></i>
+    </button>
+    <div class="dropdown">
+      <button class="btn xv-icon-btn" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"
+              aria-label="Notifications{% if notifications.count %}, {{ notifications.count }} need attention{% endif %}" title="Notifications">
+        <i class="bi bi-bell"></i>{% if notifications.count %}<span class="xv-dot">{{ notifications.count }}</span>{% endif %}
+      </button>
+      <div class="dropdown-menu dropdown-menu-end xv-notify">
+        <div class="xv-notify-head">Notifications</div>
+        <div class="xv-notify-list">
+          {% for n in notifications.items %}
+            <a class="xv-notify-item{% if n.warn %} warn{% endif %}" href="{{ n.url }}"><span class="ico"><i class="bi {{ n.icon }}"></i></span><span><b>{{ n.title }}</b><small>{{ n.text }}</small></span></a>
+          {% empty %}
+            <div class="xv-notify-empty"><i class="bi bi-check2-circle"></i>You're all caught up.</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    <div class="dropdown">
+      <button class="btn xv-user" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <span class="xv-avatar">{{ request.user.get_full_name|default:request.user.get_username|slice:":1"|upper }}</span>
+        <span class="d-none d-sm-inline text-truncate" style="max-width:140px">{{ request.user.get_full_name|default:request.user.get_username }}</span>
+        <i class="bi bi-chevron-down small"></i>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+        <li><h6 class="dropdown-header">{{ request.user.email|default:request.user.get_username }}</h6></li>
+        <li><a class="dropdown-item" href="{% url 'control:profile' %}"><i class="bi bi-person-circle me-2"></i>My profile</a></li>
+        <li><hr class="dropdown-divider"></li>
+        <li><form method="post" action="{% url 'control:logout' %}">{% csrf_token %}<button class="dropdown-item text-danger" type="submit"><i class="bi bi-box-arrow-right me-2"></i>Log out</button></form></li>
+      </ul>
+    </div>
+  </header>
+
+  <main id="main" class="xv-content xv-fade-in">
+    {% if messages %}
+      <div class="xv-messages">
+        {% for message in messages %}
+          <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show" role="alert">
+            {{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+
+<div class="modal fade" id="xvConfirm" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header"><h2 class="modal-title fs-5">Please confirm</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div class="modal-body" id="xvConfirmText"></div>
+      <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button type="button" class="btn btn-primary" id="xvConfirmOk">Continue</button></div>
+    </div>
+  </div>
+</div>
+
+<script src="{% static 'control/vendor/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'control/control.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

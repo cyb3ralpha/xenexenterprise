@@ -24,7 +24,7 @@
 <link rel="preload" href="{% static 'fonts/poppins-latin-900-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{% static 'fonts/poppins-latin-400-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{% static 'vendor/fontawesome/css/all.min.css' %}">
-<link rel="stylesheet" href="{% static 'css/theme.css' %}">
+<link rel="stylesheet" href="{% static 'css/theme.css' %}?v={{ asset_v }}">
 {% block page_css %}{% endblock %}
 <script>document.documentElement.className='js';setTimeout(function(){if(!window.__xv)document.documentElement.classList.remove('js');},3500);</script>
 </head>
@@ -43,7 +43,7 @@
 </div>
 <script>(function(){var b=document.getElementById('xvAnnounce');if(!b)return;var k='xn-ann-'+b.dataset.id;try{if(sessionStorage.getItem(k)){b.remove();return;}}catch(e){}b.querySelector('button').addEventListener('click',function(){b.remove();try{sessionStorage.setItem(k,'1');}catch(e){}});})();</script>{% endif %}
 <button class="to-top" id="toTop" aria-label="Back to top"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></button>
-<script src="{% static 'js/theme.js' %}" defer></script>
+<script src="{% static 'js/theme.js' %}?v={{ asset_v }}" defer></script>
 {% block page_js %}{% endblock %}
 </body>
 </html>

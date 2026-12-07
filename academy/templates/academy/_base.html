@@ -1,4 +1,4 @@
 {% extends "base.html" %}{% load static %}
 {% block title %}{% block ac_title %}Xenex Academy{% endblock %} - Xenex Academy{% endblock %}
 {% block description %}Xenex Academy: practical, career-focused online courses in cyber security, development and technology. Learn at your own pace.{% endblock %}
-{% block page_css %}<link rel="stylesheet" href="{% static 'css/academy.css' %}"><meta name="robots" content="{% block robots %}noindex{% endblock %}">{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/academy.css' %}?v={{ asset_v }}"><meta name="robots" content="{% block robots %}noindex{% endblock %}">{% endblock %}

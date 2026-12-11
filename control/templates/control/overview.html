@@ -11,7 +11,8 @@
 
 {% if maintenance_on %}
   <div class="alert alert-warning d-flex align-items-center gap-2"><i class="bi bi-cone-striped"></i>
-    <div class="flex-fill">Maintenance mode is <strong>on</strong>: visitors see the maintenance page. Remove the MAINTENANCE_MODE setting in Vercel to turn it off.</div>
+    <div class="flex-fill">Maintenance mode is <strong>on</strong>: visitors see the maintenance page.
+      {% if maintenance_env %}Remove the MAINTENANCE_MODE setting in Vercel to turn it off.{% else %}<a href="{% url 'control:list' 'website-settings' %}#sec-maintenance">Turn it off in Website settings</a>.{% endif %}</div>
   </div>
 {% endif %}
 
@@ -39,7 +40,7 @@
 <h2 class="xv-section-title">What would you like to do?</h2>
 <div class="row g-2 g-md-3 mb-4">
   {% for label, hint, icon, url in quick %}
-    <div class="col-6 col-md-4 col-xl-2"><a class="xv-card xv-do" href="{{ url }}"><i class="bi {{ icon }}"></i><b>{{ label }}</b><span>{{ hint }}</span></a></div>
+    <div class="col-12 col-sm-6 col-xl-4 col-xxl-3"><a class="xv-card xv-do" href="{{ url }}"><i class="bi {{ icon }}"></i><div><b>{{ label }}</b><span>{{ hint }}</span></div></a></div>
   {% endfor %}
 </div>
 {% endif %}

@@ -9,7 +9,7 @@
 <link rel="icon" href="{% static 'icons/favicon.ico' %}" sizes="any"><link rel="icon" type="image/svg+xml" href="{% static 'icons/icon.svg' %}">
 <link rel="stylesheet" href="{% static 'control/vendor/bootstrap.min.css' %}">
 <link rel="stylesheet" href="{% static 'control/vendor/bootstrap-icons.min.css' %}">
-<link rel="stylesheet" href="{% static 'control/control.css' %}">
+<link rel="stylesheet" href="{% static 'control/control.css' %}?v={{ asset_v }}">
 {% block head %}{% endblock %}
 </head>
 <body class="xv">
@@ -19,30 +19,41 @@
 <aside class="xv-sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="xvSidebar" aria-label="Main navigation">
   <div class="xv-brand">
     <a href="{% url 'control:overview' %}" class="xv-brand-link" aria-label="Xenex dashboard home">
-      <img src="{% static 'logo/xenex-logo-light-sm.png' %}" alt="Xenex Enterprise" class="xv-logo-full">
+      <img src="{% static 'logo/xenex-logo-sm.png' %}" alt="Xenex Enterprise" class="xv-logo-full xv-logo-on-light">
+      <img src="{% static 'logo/xenex-logo-light-sm.png' %}" alt="Xenex Enterprise" class="xv-logo-full xv-logo-on-dark">
       <img src="{% static 'logo/xenex-mark-sm.png' %}" alt="Xenex" class="xv-logo-mark">
     </a>
-    <button type="button" class="btn-close btn-close-white d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#xvSidebar" aria-label="Close menu"></button>
+    <button type="button" class="btn-close d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#xvSidebar" aria-label="Close menu"></button>
   </div>
   <nav class="xv-nav">
     {% for group in nav %}
-      <div class="xv-nav-group">
-        {% if group.name != "Overview" %}<div class="xv-nav-heading">{{ group.name }}</div>{% endif %}
-        {% for item in group.items %}
-          <a href="{{ item.url }}" class="xv-nav-link{% if item.active %} active{% endif %}"
-             {% if item.active %}aria-current="page"{% endif %} data-bs-title="{{ item.label }}">
-            <i class="bi {{ item.icon }}"></i><span>{{ item.label }}</span>{% if item.count %}<b class="xv-nav-count" aria-label="{{ item.count }} new">{{ item.count }}</b>{% endif %}
-          </a>
-        {% endfor %}
-      </div>
+      {% if group.name == "Overview" %}
+        <div class="xv-nav-group">
+          {% for item in group.items %}
+            <a href="{{ item.url }}" class="xv-nav-link{% if item.active %} active{% endif %}"{% if item.active %} aria-current="page"{% endif %} data-bs-title="{{ item.label }}">
+              <i class="bi {{ item.icon }}"></i><span>{{ item.label }}</span></a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="xv-nav-group" data-group="{{ group.name|slugify }}"{% if group.open %} data-open{% endif %}>
+          <button type="button" class="xv-nav-heading" aria-expanded="{% if group.open %}true{% else %}false{% endif %}">
+            <span>{{ group.name }}</span>{% if group.count %}<b class="xv-nav-count xv-group-count">{{ group.count }}</b>{% endif %}<i class="bi bi-chevron-down"></i>
+          </button>
+          <div class="xv-nav-items">
+            {% for item in group.items %}
+              <a href="{{ item.url }}" class="xv-nav-link{% if item.active %} active{% endif %}"{% if item.active %} aria-current="page"{% endif %} data-bs-title="{{ item.label }}">
+                <i class="bi {{ item.icon }}"></i><span>{{ item.label }}</span>{% if item.count %}<b class="xv-nav-count" aria-label="{{ item.count }} new">{{ item.count }}</b>{% endif %}
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
     {% endfor %}
-    <form method="post" action="{% url 'control:logout' %}" class="xv-nav-group">{% csrf_token %}
-      <button type="submit" class="xv-nav-link w-100 border-0 bg-transparent text-start" data-bs-title="Log out"><i class="bi bi-box-arrow-right"></i><span>Log out</span></button>
-    </form>
   </nav>
-  <div class="xv-sidebar-foot d-none d-lg-flex">
-    <button type="button" class="xv-collapse-btn" id="xvCollapse" aria-label="Collapse menu" title="Collapse menu">
-      <i class="bi bi-chevron-double-left"></i><span>Collapse</span>
+  <div class="xv-sidebar-foot">
+    <a class="xv-collapse-btn" href="/" target="_blank" rel="noopener" data-bs-title="View website"><i class="bi bi-box-arrow-up-right"></i><span>View website</span></a>
+    <button type="button" class="xv-collapse-btn d-none d-lg-flex" id="xvCollapse" aria-label="Collapse menu" title="Collapse menu">
+      <i class="bi bi-chevron-double-left"></i><span>Collapse menu</span>
     </button>
   </div>
 </aside>
@@ -130,7 +141,7 @@
 </div>
 
 <script src="{% static 'control/vendor/bootstrap.bundle.min.js' %}"></script>
-<script src="{% static 'control/control.js' %}"></script>
+<script src="{% static 'control/control.js' %}?v={{ asset_v }}"></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

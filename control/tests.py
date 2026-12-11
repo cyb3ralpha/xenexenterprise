@@ -181,7 +181,12 @@ class CrudTests(Base):
     def test_every_module_list_and_forms_render_for_superuser(self):
         self.login(self.root)
         for key, m in REGISTRY.items():
-            self.assertEqual(self.client.get(reverse("control:list", args=[key])).status_code, 200, key)
+            r = self.client.get(reverse("control:list", args=[key]))
+            if m.singleton:  # the settings page opens its one record straight away
+                self.assertEqual(r.status_code, 302, key)
+                self.assertEqual(self.client.get(r["Location"]).status_code, 200, key)
+                continue
+            self.assertEqual(r.status_code, 200, key)
             if m.allow_add:
                 self.assertEqual(self.client.get(reverse("control:add", args=[key])).status_code, 200, key)
             obj = m.model._default_manager.first()

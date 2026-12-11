@@ -3,11 +3,12 @@
 **Address:** `https://<your-site>/admin/` (log in with your administrator username and password).
 
 ## Finding your way
-* **Sidebar** (left on computers; ☰ button on phones) has five groups:
+* **Sidebar** (left on computers; ☰ button on phones) has five groups. Click a group name to open or close it;
+  the menu remembers your choice. The groups are:
   **Inbox** (messages, service requests, course applications, payments to confirm, subscribers),
   **Website** (services, courses, blog, newsletter, site banner, images), **Academy** (lessons, students,
-  course access, certificates), **Reports** (visitors & trends) and **Settings** (team members, roles,
-  activity log). You only see what your role allows. A purple number shows items waiting for you.
+  course access, certificates), **Reports** (visitors & trends) and **Settings** (website settings, team members,
+  roles, activity log). You only see what your role allows. A purple number shows items waiting for you.
 * **Bell** (top bar): payments to confirm, new messages, requests and applications, draft blog posts and
   (for Super Administrators) repeated failed logins.
 * **Moon / sun** switches light and dark mode. Press **/** to jump to search.
@@ -40,6 +41,12 @@
 | Give a course without payment | Course access → Add → pick student and course |
 | Take access away | Payments → set Refunded, or Course access → Remove access |
 | Revoke a certificate | Certificates → tick → Revoke |
+| Change phone, email, WhatsApp, address or opening hours | Settings → Website settings → Contact details |
+| Add social media links | Settings → Website settings → Social media (empty boxes are hidden) |
+| Edit the mission / vision text | Settings → Website settings → Homepage & About page |
+| Edit the Privacy Policy or Terms | Settings → Website settings → Privacy policy & Terms |
+| Set bank / JazzCash / Easypaisa details for checkout | Settings → Website settings → Academy payment details |
+| Close the website for maintenance | Settings → Website settings → Maintenance → switch on (turn off to reopen) |
 
 ## Roles
 | Role | Can do |
@@ -59,5 +66,5 @@ Super Administrators can change what each role may do under **Administration →
 * Every change is recorded in **Administration → Activity log**.
 
 ## What is not in the dashboard
-Phone number, email, address, social links, the homepage/About text and the Privacy/Terms pages are in
-`core/content.py` and `templates/pages/`. Change them there and redeploy.
+The page layouts, the homepage "process" and "philosophy" cards, the About page counters and values are in
+`core/content.py` and `templates/pages/`. Change them there and redeploy. Everything else is in the dashboard.

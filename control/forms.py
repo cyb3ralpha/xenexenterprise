@@ -44,7 +44,8 @@ class DashboardModelForm(forms.ModelForm):
                 field.widget = forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")
         for name, field in self.fields.items():  # compact text boxes that grow while typing
             if isinstance(field.widget, forms.Textarea):
-                long_text = name in ("body", "content", "details", "description", "admin_notes", "message")
+                long_text = name in ("body", "content", "details", "description", "admin_notes", "message",
+                                     "privacy_policy", "terms")
                 field.widget.attrs.update({"rows": 6 if long_text else 3, "data-autogrow": "1"})
         if "slug" in self.fields:  # filled in from the title when left empty
             self.fields["slug"].required = False

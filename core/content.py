@@ -1,7 +1,8 @@
 """Company details shown across the public website.
 
-This text is static: change it here and redeploy. Services, courses, blog posts
-and newsletter issues are managed in the dashboard at /admin/.
+Contact details, social links, SEO text, mission/vision, the legal pages and payment
+details are edited in the dashboard (Settings -> Website settings); the values here
+are only the starting defaults. The remaining lists below are still edited here.
 """
 
 SITE = {

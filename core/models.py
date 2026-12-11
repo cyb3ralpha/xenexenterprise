@@ -337,3 +337,4 @@ class StoredFile(models.Model):
 # Visitor analytics and site-wide extras (see core/site_models.py and core/cms_models.py)
 from .site_models import PageView  # noqa: E402,F401
 from .cms_models import Announcement, MediaAsset  # noqa: E402,F401
+from .settings_models import SiteSettings  # noqa: E402,F401

@@ -32,4 +32,12 @@ def build_nav(request, counts=None):
         add("Settings", "Roles & permissions", reverse("control:roles"), "bi-shield-lock")
     if user.has_perm("control.view_auditlog"):
         add("Settings", "Activity log", reverse("control:audit"), "bi-clock-history")
-    return [{"name": g, "items": items} for g, items in groups.items() if items]
+    out = []
+    for g, items in groups.items():
+        if not items:
+            continue
+        count = sum(i["count"] for i in items)
+        # Inbox and Website stay open; other groups open when you're inside them (the menu remembers your choice).
+        is_open = g in ("Inbox", "Website") or any(i["active"] for i in items)
+        out.append({"name": g, "items": items, "count": count, "open": is_open})
+    return out

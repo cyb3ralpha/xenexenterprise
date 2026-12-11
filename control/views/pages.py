@@ -82,6 +82,8 @@ def overview(request):
         ("Show a banner", "A notice on every page", "bi-megaphone", reverse("control:add", args=["announcements"]),
          u.has_perm("core.add_announcement")),
         ("Upload images", "Media library", "bi-images", reverse("control:media"), u.has_perm("core.add_mediaasset")),
+        ("Edit website details", "Contact, social links, page texts", "bi-sliders",
+         reverse("control:list", args=["website-settings"]), u.has_perm("core.change_sitesettings")),
     ] if ok]
 
     # 4. latest things people sent through the website
@@ -110,9 +112,15 @@ def overview(request):
 
     return page(request, "control/overview.html", {
         "todo": todo, "waiting": waiting, "glance": glance, "quick": quick, "feed": feed[:8],
-        "drafts": drafts, "today": today, "maintenance_on": settings.MAINTENANCE_MODE,
+        "drafts": drafts, "today": today, "maintenance_on": settings.MAINTENANCE_MODE or _site_cfg().maintenance_mode,
+        "maintenance_env": settings.MAINTENANCE_MODE,
         "show_analytics": u.has_perm("core.view_pageview"),
     }, title="Dashboard")
+
+
+def _site_cfg():
+    from core.settings_models import current
+    return current()
 
 
 @staff_required

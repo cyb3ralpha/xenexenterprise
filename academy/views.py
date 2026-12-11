@@ -14,7 +14,8 @@ from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
-from core import content
+from core import content  # noqa: F401
+from core.settings_models import current as current_settings
 from core.models import Course
 from core.notify import alert
 from core.security import is_spam, note_submission, rate_limited
@@ -297,7 +298,7 @@ def checkout(request, slug):
     if pending:
         return redirect("academy:order", reference=pending.reference)
 
-    methods = content.PAYMENT_METHODS
+    methods = current_settings().payment_methods()
     form = CheckoutForm(methods=methods, initial={"payer_name": _profile(user).full_name,
                                                   "method": methods[0]["key"] if methods else "other"})
     if request.method == "POST":
@@ -330,7 +331,7 @@ def orders(request):
 def order(request, reference):
     obj = get_object_or_404(Order.objects.select_related("course"), reference=reference, user=request.user)
     return render(request, "academy/order.html", _ctx(request, acnav="orders", order=obj,
-                                                      methods=content.PAYMENT_METHODS))
+                                                      methods=current_settings().payment_methods()))
 
 
 # --------------------------------------------------------------------------- certificates

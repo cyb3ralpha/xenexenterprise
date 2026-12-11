@@ -469,3 +469,90 @@ a.xv-do:hover { border-color: var(--xv-blue-line); box-shadow: var(--xv-shadow-h
   .xv-form-section > .xv-card-body > * { grid-column: 1 / -1; }
   .xv-form-section > .xv-card-body > .xv-half { grid-column: auto; }
 }
+
+/* ================================================================ 2026-12 refresh
+   Lighter, calmer layout: white sidebar with collapsible groups, roomier cards,
+   a "Jump to" bar on long forms. Everything below overrides the rules above. */
+:root, [data-bs-theme="light"] {
+  --xv-side-bg: #FFFFFF; --xv-side-fg: #475467; --xv-side-head: #98A2B3; --xv-side-hover: #F5F3FA;
+  --xv-side-active-bg: #F3EBFF; --xv-side-active-fg: #6A1FB0; --xv-side-line: #ECEEF2;
+  --xv-bg: #F6F7F9;
+}
+[data-bs-theme="dark"] {
+  --xv-side-bg: #0C1220; --xv-side-fg: #A9B4C6; --xv-side-head: #66738A; --xv-side-hover: rgba(255,255,255,.04);
+  --xv-side-active-bg: rgba(166,107,240,.14); --xv-side-active-fg: #D7BDFB; --xv-side-line: #1A2333;
+}
+body.xv { font-size: .92rem; }
+
+/* sidebar */
+.xv-sidebar, .xv-sidebar.offcanvas-lg { background-color: var(--xv-side-bg) !important; color: var(--xv-side-fg); border-right: 1px solid var(--xv-side-line); }
+@media (max-width: 991.98px) { .xv-sidebar.offcanvas-lg { background: var(--xv-side-bg); } }
+.xv-brand { border-bottom: 1px solid var(--xv-side-line); height: 64px; }
+.xv-logo-full { height: 30px; }
+.xv-logo-on-dark { display: none; }
+[data-bs-theme="dark"] .xv-logo-on-dark { display: block; }
+[data-bs-theme="dark"] .xv-logo-on-light { display: none; }
+@media (min-width: 992px) { body.xv-collapsed .xv-logo-full { display: none !important; } }
+[data-bs-theme="dark"] .xv-brand .btn-close { filter: invert(1); }
+.xv-nav { padding: .9rem .75rem 1rem; scrollbar-color: var(--xv-line-strong) transparent; }
+.xv-nav-group { margin-bottom: .35rem; }
+.xv-nav-heading { display: flex; align-items: center; gap: .4rem; width: 100%; background: none; border: 0; border-radius: 6px;
+  padding: .55rem .75rem .35rem; color: var(--xv-side-head); font-size: .68rem; letter-spacing: .08em; cursor: pointer; text-align: left; }
+.xv-nav-heading:hover { color: var(--xv-side-fg); }
+.xv-nav-heading .bi { margin-left: auto; font-size: .7rem; transition: transform .18s; }
+.xv-nav-group.is-open .xv-nav-heading .bi { transform: rotate(180deg); }
+.xv-nav-heading .xv-group-count { margin-left: auto; margin-right: .1rem; letter-spacing: 0; }
+.xv-nav-heading .xv-group-count + .bi { margin-left: 0; }
+.xv-nav-group.is-open .xv-group-count { display: none; }
+.xv-nav-items { display: none; }
+.xv-nav-group.is-open .xv-nav-items { display: block; }
+.xv-nav-link { color: var(--xv-side-fg); border-radius: 8px; min-height: 36px; margin-bottom: 1px; }
+.xv-nav-link i { opacity: .8; }
+.xv-nav-link:hover, .xv-nav-link:focus-visible { background: var(--xv-side-hover); color: var(--xv-ink); }
+.xv-nav-link.active { background: var(--xv-side-active-bg); color: var(--xv-side-active-fg); font-weight: 600; }
+.xv-nav-link.active i { color: var(--xv-side-active-fg); }
+.xv-nav-link.active::before { display: none; }
+.xv-sidebar-foot { border-top: 1px solid var(--xv-side-line); display: flex; flex-direction: column; gap: 2px; }
+.xv-collapse-btn { color: var(--xv-side-fg); text-decoration: none; }
+.xv-collapse-btn:hover { background: var(--xv-side-hover); color: var(--xv-ink); }
+@media (min-width: 992px) {
+  /* collapsed menu: show every item as an icon, headings hidden */
+  body.xv-collapsed .xv-nav-items { display: block !important; }
+  body.xv-collapsed .xv-nav-heading { display: none; }
+  body.xv-collapsed .xv-nav-group { border-top: 1px solid var(--xv-side-line); }
+  body.xv-collapsed .xv-nav-group:first-child { border-top: 0; }
+}
+
+/* top bar & page */
+.xv-topbar { height: 64px; }
+.xv-content { padding: 2rem 2.25rem 2.5rem; max-width: 1360px; }
+.xv-page-head h1 { font-size: 1.55rem; }
+.xv-card { border-radius: 12px; }
+.xv-card-head { padding: .95rem 1.35rem; }
+.xv-section-title { font-size: .72rem; margin-bottom: .85rem; }
+.xv-do { padding: 1.1rem 1.15rem; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.xv-do:hover { border-color: var(--xv-blue-line); box-shadow: var(--xv-shadow-hover); transform: translateY(-1px); }
+
+/* forms */
+.xv-jump { position: sticky; top: 64px; z-index: 15; display: flex; flex-wrap: nowrap; align-items: center; gap: .3rem; overflow-x: auto;
+  margin: -.5rem -2.25rem 1.25rem; padding: .6rem 2.25rem; background: var(--xv-topbar); backdrop-filter: saturate(1.4) blur(10px);
+  border-bottom: 1px solid var(--xv-line); scrollbar-width: none; }
+.xv-jump::-webkit-scrollbar { display: none; }
+.xv-jump-label { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--xv-subtle); font-weight: 600; margin-right: .35rem; white-space: nowrap; }
+.xv-jump a { white-space: nowrap; font-size: .82rem; padding: .3rem .7rem; border-radius: 999px; color: var(--xv-ink-2); text-decoration: none; border: 1px solid transparent; }
+.xv-jump a:hover { background: var(--xv-hover); }
+.xv-jump a.active { background: var(--xv-blue-soft); border-color: var(--xv-blue-line); color: var(--xv-blue-dark); font-weight: 500; }
+@media (max-width: 991.98px) { .xv-jump { margin: -.25rem -1rem 1rem; padding: .5rem 1rem; } }
+.xv-form-section { scroll-margin-top: 130px; }
+.xv-section-help { margin: 1rem 1.35rem -.25rem; padding: .6rem .8rem; border-radius: 8px; background: var(--xv-surface-2);
+  color: var(--xv-muted); font-size: .83rem; border: 1px solid var(--xv-line); }
+@media (max-width: 991.98px) { .xv-content { padding: 1.25rem 1rem 2rem; } }
+.xv-main { min-width: 0; }
+.xv-content { overflow-x: clip; }
+.xv-jump { width: auto; max-width: none; }
+.xv-do { flex-direction: row; align-items: center; gap: .85rem; }
+.xv-do i { margin: 0; flex: none; width: 2.4rem; height: 2.4rem; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 10px; background: var(--xv-blue-soft); font-size: 1.1rem; }
+.xv-do b { display: block; }
+.xv-do span { display: block; font-size: .8rem; color: var(--xv-muted); }
+.xv-card-foot a { color: var(--xv-blue-dark); }

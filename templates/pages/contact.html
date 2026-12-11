@@ -11,7 +11,9 @@
     <div class="contact-info">
       <div class="info-card reveal"><i class="fa-solid fa-phone"></i><div><strong>Phone</strong><a href="tel:{{ site.phone_link }}">{{ site.phone }}</a></div></div>
       <div class="info-card reveal"><i class="fa-solid fa-envelope"></i><div><strong>Email</strong><a href="mailto:{{ site.email }}">{{ site.email }}</a></div></div>
-      <div class="info-card reveal"><i class="fa-regular fa-clock"></i><div><strong>Working hours</strong><span>Monday - Friday: {{ site.hours_weekdays }}<br>Saturday - Sunday: Closed</span></div></div>
+      {% if site.whatsapp_link %}<div class="info-card reveal"><i class="fa-brands fa-whatsapp"></i><div><strong>WhatsApp</strong><a href="{{ site.whatsapp_link }}" target="_blank" rel="noopener noreferrer">{{ site.whatsapp }}</a></div></div>{% endif %}
+      {% if site.location %}<div class="info-card reveal"><i class="fa-solid fa-location-dot"></i><div><strong>Location</strong><span>{{ site.location }}</span></div></div>{% endif %}
+      <div class="info-card reveal"><i class="fa-regular fa-clock"></i><div><strong>Working hours</strong><span>{% for line in site.working_hours %}{{ line }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</span></div></div>
       <div class="socials" aria-label="Social channels" style="margin-top:6px">{% for name, icon, url in social_links %}<a href="{{ url }}"{% if url != "#" %} target="_blank" rel="noopener noreferrer"{% endif %} aria-label="{{ name }}"><i class="{{ icon }}"></i></a>{% endfor %}</div>
     </div>
 

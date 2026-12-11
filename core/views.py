@@ -11,6 +11,7 @@ from . import content
 from .forms import ContactForm, EnrollmentForm, ServiceInquiryForm, SubscribeForm
 from .models import BlogPost, Course, Newsletter, Service
 from .notify import alert
+from .settings_models import current as current_settings
 from .security import is_spam, note_submission, rate_limited
 
 TOO_MANY = "You've sent several requests in a short time. Please wait a few minutes and try again."
@@ -36,10 +37,11 @@ def home(request):
 
 
 def about(request):
+    cfg = current_settings()
     return render(request, "pages/about.html", {
         "stats": content.STATS, "values": content.VALUES,
-        "mission_title": content.MISSION_TITLE, "mission_body": content.MISSION,
-        "vision_title": content.VISION_TITLE, "vision_body": content.VISION,
+        "mission_title": cfg.mission_title, "mission_body": cfg.mission,
+        "vision_title": cfg.vision_title, "vision_body": cfg.vision,
         "nav": "about",
     })
 
@@ -214,7 +216,9 @@ def legal(request, slug):
     page = content.PAGES.get(slug)
     if page is None:
         raise Http404
-    page = dict(page, slug=slug, updated_at=parse_date(content.PAGES_UPDATED))
+    cfg = current_settings()
+    body = cfg.privacy_policy if slug == "privacy-policy" else cfg.terms
+    page = dict(page, slug=slug, body=body, updated_at=cfg.legal_updated or parse_date(content.PAGES_UPDATED))
     return render(request, "pages/legal.html", {"page": page, "nav": ""})
 
 
@@ -260,7 +264,7 @@ def not_found(request, exception=None):
 def server_error(request):
     from django.template.loader import render_to_string
     try:
-        html = render_to_string("pages/500.html", {"site": content.SITE})
+        html = render_to_string("pages/500.html", {"site": content.SITE})  # no database use on the error page
     except Exception:
         html = "<h1>Something went wrong</h1><p>Please try again in a moment.</p>"
     return HttpResponse(html, status=500)

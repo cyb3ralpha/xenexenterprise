@@ -3,7 +3,7 @@
 <div class="xv-page-head">
   <div>
     <h1>{{ page_title }}</h1>
-    <p>{% if obj %}{{ m.singular|capfirst }} in {{ m.label }}{% else %}Fill in the details below, then save.{% endif %}</p>
+    <p>{% if m.singleton %}{{ m.description }}{% elif obj %}{{ m.singular|capfirst }} in {{ m.label }}{% else %}Fill in the details below, then save.{% endif %}</p>
   </div>
   <div class="xv-page-actions">
     {% for label, url, icon in related %}<a class="btn btn-light border" href="{{ url }}"{% if url|slice:":4" == "http" or url|slice:":7" == "mailto:" %} target="_blank" rel="noopener"{% endif %}><i class="bi {{ icon }}"></i> {{ label }}</a>{% endfor %}
@@ -25,6 +25,13 @@
 {% if not can_edit %}<div class="alert alert-info"><i class="bi bi-eye"></i> You can view this {{ m.singular }} but your role doesn't allow editing it.</div>{% endif %}
 {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
 
+{% if fieldsets|length > 3 %}
+<nav class="xv-jump" aria-label="Sections on this page">
+  <span class="xv-jump-label">Jump to</span>
+  {% for heading, items in fieldsets %}{% if items %}<a href="#sec-{{ heading|slugify }}">{{ heading }}</a>{% endif %}{% endfor %}
+</nav>
+{% endif %}
+
 <form method="post" enctype="multipart/form-data" novalidate {% if can_edit %}data-guard{% endif %}>
   {% csrf_token %}
   <div class="row g-3">
@@ -32,12 +39,13 @@
       {% for heading, items in fieldsets %}
         {% if items %}
         {% if heading == "Advanced settings" %}
-        <details class="xv-card xv-form-section xv-advanced"{% for it in items %}{% if it.field.errors %} open{% endif %}{% endfor %}>
+        <details id="sec-{{ heading|slugify }}" class="xv-card xv-form-section xv-advanced"{% for it in items %}{% if it.field.errors %} open{% endif %}{% endfor %}>
           <summary class="xv-card-head"><h2><i class="bi bi-sliders"></i> Advanced settings</h2><span class="small text-muted">Web address, display order and icon. Filled in automatically.</span></summary>
         {% else %}
-        <section class="xv-card xv-form-section">
+        <section id="sec-{{ heading|slugify }}" class="xv-card xv-form-section">
           <div class="xv-card-head"><h2>{{ heading }}</h2></div>
         {% endif %}
+          {% for h, text in section_help.items %}{% if h == heading %}<p class="xv-section-help">{{ text }}</p>{% endif %}{% endfor %}
           <div class="xv-card-body">
             {% for it in items %}
               {% if it.readonly %}
@@ -123,9 +131,15 @@
   {% if can_edit %}
   <div class="xv-sticky-actions">
     {% if can_delete %}<a class="btn btn-outline-danger me-auto" href="{% url 'control:delete' m.key obj.pk %}"><i class="bi bi-trash"></i> Delete</a>{% endif %}
+    {% if m.singleton %}
+      <span class="small text-secondary me-auto d-none d-md-inline"><i class="bi bi-info-circle"></i> Changes show on the website as soon as you save.</span>
+      <a class="btn btn-light border" href="{% url 'control:overview' %}">Cancel</a>
+      <button class="btn btn-primary" type="submit"><i class="bi bi-check2"></i> Save changes</button>
+    {% else %}
     <a class="btn btn-light border" href="{% url 'control:list' m.key %}">Cancel</a>
     {% if obj %}<button class="btn btn-outline-primary" type="submit" name="_continue" value="1">Save &amp; keep editing</button>{% endif %}
     <button class="btn btn-primary" type="submit"><i class="bi bi-check2"></i> {% if obj %}Save{% else %}Create {{ m.singular }}{% endif %}</button>
+    {% endif %}
   </div>
   {% endif %}
 </form>

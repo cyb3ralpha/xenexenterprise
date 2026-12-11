@@ -68,6 +68,8 @@ def _apply_filters(module, qs, params):
 @staff_required
 def list_view(request, key):
     module = _module(key, request.user, "view")
+    if module.singleton:
+        return redirect(module.url("edit", module.model.load().pk))
     base = module.get_queryset()
     qs, active = _apply_filters(module, base, request.GET)
     q = request.GET.get("q", "").strip()
@@ -177,6 +179,8 @@ def _changes(form):
 def edit_view(request, key, pk=None):
     creating = pk is None
     module = _module(key, request.user, "add" if creating else "view")
+    if module.singleton and not creating:
+        module.model.load()  # make sure the one settings record exists
     obj = None if creating else get_object_or_404(module.model, pk=pk)
     can_edit = creating or module.can(request.user, "change")
     Form = _form_class(module, obj)
@@ -212,8 +216,9 @@ def edit_view(request, key, pk=None):
                                ("Edited: " + ", ".join(str(c) for c in changed) if changed else "Saved without changes"))
             audit.record(request, "create" if creating else "update", obj=saved, module=module.label,
                          metadata={"fields": changed} if changed else {})
-            messages.success(request, f"{module.singular.capitalize()} “{saved}” {'created' if creating else 'saved'}.")
-            if "_continue" in request.POST or creating:
+            messages.success(request, "Saved. Your changes are live on the website." if module.singleton else
+                             f"{module.singular.capitalize()} “{saved}” {'created' if creating else 'saved'}.")
+            if "_continue" in request.POST or creating or module.singleton:
                 return redirect(module.url("edit", saved.pk))
             return redirect(module.url("list"))
         messages.error(request, "Please fix the highlighted problems below.")
@@ -226,7 +231,9 @@ def edit_view(request, key, pk=None):
         "related": module.related_links(obj) if obj is not None else [],
         "note": module.object_note(obj),
         "history": revisions.for_object(obj) if obj is not None else [],
-    }, title=title, crumbs=[(module.label, module.url("list")), (title, None)])
+        "section_help": getattr(module, "section_help", {}),
+    }, title=title, crumbs=[(module.group, None), (title, None)] if module.singleton
+       else [(module.label, module.url("list")), (title, None)])
 
 
 @staff_required

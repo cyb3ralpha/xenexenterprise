@@ -43,6 +43,41 @@
   });
   syncTooltips();
 
+  // Sidebar groups open and close; the choice is remembered. A group you're inside always stays open.
+  var GKEY = "xv-nav-groups";
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(GKEY) || "{}"); } catch (e) {}
+  document.querySelectorAll(".xv-nav-group[data-group]").forEach(function (g) {
+    var head = g.querySelector(".xv-nav-heading");
+    var name = g.dataset.group;
+    var hasActive = !!g.querySelector(".xv-nav-link.active");
+    var open = hasActive ? true : (name in saved ? saved[name] : g.hasAttribute("data-open"));
+    function apply(o) { g.classList.toggle("is-open", o); head.setAttribute("aria-expanded", o ? "true" : "false"); }
+    apply(open);
+    head.addEventListener("click", function () {
+      var o = !g.classList.contains("is-open");
+      apply(o);
+      saved[name] = o;
+      try { localStorage.setItem(GKEY, JSON.stringify(saved)); } catch (e) {}
+    });
+  });
+
+  // Long forms: highlight the section you're reading in the "Jump to" bar.
+  var jump = document.querySelector(".xv-jump");
+  if (jump && "IntersectionObserver" in window) {
+    var links = {};
+    jump.querySelectorAll("a[href^='#']").forEach(function (a) { links[a.getAttribute("href").slice(1)] = a; });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting && links[en.target.id]) {
+          Object.values(links).forEach(function (a) { a.classList.remove("active"); });
+          links[en.target.id].classList.add("active");
+        }
+      });
+    }, {rootMargin: "-120px 0px -60% 0px"});
+    Object.keys(links).forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
+  }
+
   // Confirmation dialog for any form/button with data-confirm.
   var modalEl = document.getElementById("xvConfirm");
   var pending = null;

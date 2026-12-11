@@ -28,7 +28,7 @@ def _is_staff(request):
 
 
 class MaintenanceModeMiddleware:
-    """When the MAINTENANCE_MODE environment variable is on, visitors see a maintenance page.
+    """When maintenance mode is on (dashboard setting or MAINTENANCE_MODE variable), visitors see a maintenance page.
 
     Logged-in admins still see the normal site, and /admin/ always works.
     """
@@ -37,11 +37,13 @@ class MaintenanceModeMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):
-        if (getattr(settings, "MAINTENANCE_MODE", False) and not request.path.startswith(SKIP_PREFIXES)
-                and not _is_staff(request)):
-            from . import content
+        if request.path.startswith(SKIP_PREFIXES) or _is_staff(request):
+            return self.get_response(request)
+        from .settings_models import current
+        cfg = current()
+        if getattr(settings, "MAINTENANCE_MODE", False) or cfg.maintenance_mode:
             html = render_to_string("maintenance.html", {
-                "message": content.SITE["maintenance_message"], "site_name": content.SITE["site_name"]})
+                "message": cfg.maintenance_message, "site_name": cfg.site_name})
             response = HttpResponse(html, status=503)
             response["Retry-After"] = "3600"
             return response

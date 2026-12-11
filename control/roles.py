@@ -21,21 +21,25 @@ ACADEMY = ["academy.section", "academy.lesson", "academy.courseaccess", "academy
            "academy.certificate", "academy.order"]
 ACADEMY_CONTENT = ["academy.section", "academy.lesson"]
 AUDIT = ["control.auditlog"]
+SETTINGS = ["core.sitesettings"]
+EDIT_SETTINGS = ("view", "change")
 
 ROLES = {
     "Super Administrator": "__all__",
     "Administrator": {
         **{m: ALL for m in CONTENT + INBOX + SUBSCRIBERS + ACADEMY},
         **{m: VIEW for m in ANALYTICS + AUDIT},
+        **{m: EDIT_SETTINGS for m in SETTINGS},
     },
-    "Editor": {**{m: EDIT for m in CONTENT + ACADEMY_CONTENT}, **{m: VIEW for m in ANALYTICS}},
+    "Editor": {**{m: EDIT for m in CONTENT + ACADEMY_CONTENT}, **{m: VIEW for m in ANALYTICS},
+               **{m: EDIT_SETTINGS for m in SETTINGS}},
     "Course Manager": {"core.course": ALL, "core.enrollment": ALL, "core.service": VIEW,
                        **{m: ALL for m in ACADEMY}},
     "Sales & Support": {**{m: ("view", "change") for m in INBOX}, "core.subscriber": VIEW,
                         "core.service": VIEW, "core.course": VIEW,
                         "academy.order": ("view", "change"), "academy.studentprofile": VIEW,
                         "academy.courseaccess": VIEW},
-    "Viewer": {m: VIEW for m in CONTENT + INBOX + ACADEMY},
+    "Viewer": {m: VIEW for m in CONTENT + INBOX + ACADEMY + SETTINGS},
 }
 
 ROLE_DESCRIPTIONS = {
@@ -69,8 +73,34 @@ def ensure_roles(sender=None, **kwargs):
             group, created = Group.objects.get_or_create(name=name)
             if created or (name == "Super Administrator"):
                 group.permissions.add(*permissions_for(spec))
+        _grant_new_models(Group)
     except Exception:
         log.warning("Could not set up dashboard roles", exc_info=True)
+
+
+# Models added after the first release. Existing roles get their default permissions for these once:
+# only while no role holds any permission on the model yet (so later changes on the Roles page stay).
+ADDED_LATER = SETTINGS
+
+
+def _grant_new_models(Group):
+    from django.contrib.auth.models import Permission
+    from django.contrib.contenttypes.models import ContentType
+
+    for label in ADDED_LATER:
+        app_label, model = label.split(".")
+        ct = ContentType.objects.filter(app_label=app_label, model=model).first()
+        if ct is None:
+            continue
+        perms = Permission.objects.filter(content_type=ct)
+        if Group.objects.exclude(name="Super Administrator").filter(permissions__in=perms).exists():
+            continue
+        for name, spec in ROLES.items():
+            if spec == "__all__" or label not in spec:
+                continue
+            group = Group.objects.filter(name=name).first()
+            if group:
+                group.permissions.add(*permissions_for({label: spec[label]}))
 
 
 def role_of(user):

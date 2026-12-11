@@ -14,7 +14,7 @@ from django.utils.html import format_html, format_html_join
 from django.utils.text import capfirst
 
 from core.models import (Announcement, BlogPost, ContactMessage, Course, Enrollment, Newsletter, PageView,
-                         Service, ServiceInquiry, Subscriber)
+                         Service, ServiceInquiry, SiteSettings, Subscriber)
 
 BADGE = {  # value -> Bootstrap colour used for status badges
     "published": "success", "draft": "secondary", "pending": "warning", "approved": "success",
@@ -51,6 +51,7 @@ class Module:
     labels = {}              # friendlier names for fields, e.g. {"is_active": "Shown on website"}
     readonly_when_editing = []  # fields that can be set when creating but not changed afterwards
     nav_hidden = False       # True = not listed in the sidebar (still reachable by link)
+    singleton = False        # True = one settings record: the list page opens it straight away
     inline = None            # optional child records edited on the same page:
                              # {"model", "fields", "label", "help"}
 
@@ -333,6 +334,39 @@ class AnnouncementModule(Module):
     bulk_actions = PUBLISH_ACTIONS
 
 
+class SiteSettingsModule(Module):
+    key, model, label, singular = "website-settings", SiteSettings, "Website settings", "website settings"
+    icon, group = "bi-sliders", "Settings"
+    description = "Company details, contact information, social links and page texts used across the website."
+    singleton = True
+    allow_add = allow_delete = False
+    fieldsets = [
+        ("Company", ["company_name", "site_name", "tagline", "footer_text"]),
+        ("Contact details", ["phone", "email", "whatsapp", "location", "working_hours"]),
+        ("Social media", ["facebook_url", "instagram_url", "linkedin_url", "youtube_url", "x_url", "tiktok_url"]),
+        ("Homepage & About page", ["mission_title", "mission", "vision_title", "vision"]),
+        ("Search engines (Google)", ["seo_title", "seo_description", "seo_keywords"]),
+        ("Privacy policy & Terms", ["privacy_policy", "terms", "legal_updated"]),
+        ("Academy payment details", ["bank_name", "bank_title", "bank_account", "bank_iban", "jazzcash_title",
+                                     "jazzcash_number", "easypaisa_title", "easypaisa_number"]),
+        ("Maintenance", ["maintenance_mode", "maintenance_message"]),
+    ]
+    readonly = ["legal_updated"]
+    section_help = {
+        "Social media": "Paste the full link to each profile. Leave a box empty to hide that icon.",
+        "Academy payment details": "Shown to students on the checkout page. A method appears only when its "
+                                   "number is filled in.",
+        "Maintenance": "Use this while you make big changes. Turn it off again to reopen the website.",
+        "Privacy policy & Terms": "Edit the text of the Privacy Policy and Terms of Use pages.",
+    }
+
+    def title(self, obj):
+        return "Website settings"
+
+    def view_on_site(self, obj):
+        return "/"
+
+
 # --------------------------------------------------------------------------- inbox
 
 INBOX_ACTIONS = {"read": ("Mark read", {"status": "read"}, "update"),
@@ -461,7 +495,7 @@ REGISTRY = {m.key: m for m in (cls() for cls in [
     InquiryModule, ServiceInquiryModule, EnrollmentModule, OrderModule, SubscriberModule,
     ServiceModule, CourseModule, BlogPostModule, NewsletterModule, AnnouncementModule,
     SectionModule, LessonModule, StudentModule, CourseAccessModule, CertificateModule,
-    PageViewModule,
+    PageViewModule, SiteSettingsModule,
 ])}
 
 

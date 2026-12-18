@@ -16,7 +16,7 @@ SITE = {
     "seo_keywords": "AI, Cyber Security, Web Development, Digital Marketing, Technology, Pakistan",
     "phone": "+92 335 6863761",
     "phone_link": "+923356863761",
-    "email": "info@xenex.com",
+    "email": "hello@xenexenterprise.pk",
     "location": "Pakistan",
     "hours_weekdays": "9:00 AM - 6:00 PM",
     "hours_short": "Mon-Fri: 9:00 AM - 6:00 PM",
@@ -86,7 +86,7 @@ newsletter you subscribed to. We do not sell or rent your personal information.<
 IP addresses.</p>
 <h2>Your choices</h2>
 <p>You can unsubscribe from the newsletter at any time, or ask us to update or delete your information by writing
-to <a href="mailto:info@xenex.com">info@xenex.com</a>.</p>
+to <a href="mailto:hello@xenexenterprise.pk">hello@xenexenterprise.pk</a>.</p>
 """,
     },
     "terms": {
@@ -102,7 +102,7 @@ confirmed with you directly by our team.</p>
 <h2>Intellectual property</h2>
 <p>The Xenex name, logo and website content belong to Xenex Enterprise and may not be reused without permission.</p>
 <h2>Contact</h2>
-<p>Questions about these terms can be sent to <a href="mailto:info@xenex.com">info@xenex.com</a>.</p>
+<p>Questions about these terms can be sent to <a href="mailto:hello@xenexenterprise.pk">hello@xenexenterprise.pk</a>.</p>
 """,
     },
 }

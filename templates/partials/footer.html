@@ -37,6 +37,7 @@
         <li><a href="{% url 'contact' %}?subject=Partnership">Partner with us</a></li>
         <li><i class="fa-solid fa-phone"></i><a href="tel:{{ site.phone_link }}">{{ site.phone }}</a></li>
         <li><i class="fa-solid fa-envelope"></i><a href="mailto:{{ site.email }}">{{ site.email }}</a></li>
+        {% if site.location %}<li><i class="fa-solid fa-location-dot"></i><span>{{ site.location }}</span></li>{% endif %}
       </ul>
       <form class="newsletter" method="post" action="{% url 'newsletter' %}">{% csrf_token %}{% include "partials/honeypot.html" %}
         <label for="nl-email" class="sr-only">Email address</label>

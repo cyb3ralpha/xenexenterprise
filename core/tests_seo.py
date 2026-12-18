@@ -62,3 +62,46 @@ class SeoTests(TestCase):
     def test_404_is_noindex(self):
         r = self.client.get("/no-such-page/")
         self.assertContains(r, 'name="robots" content="noindex, follow"', status_code=404)
+
+
+class EmailTests(TestCase):
+    """Mail goes out as hello@xenexenterprise.pk; replies reach the right person."""
+
+    @classmethod
+    def setUpTestData(cls):
+        call_command("loaddata", "xenex_content", verbosity=0)
+
+    def _mail(self):
+        from django.test import override_settings
+        return override_settings(EMAIL_HOST="smtp.zoho.com", ALERT_EMAILS=["hello@xenexenterprise.pk"],
+                                 DEFAULT_FROM_EMAIL="Xenex Enterprise <hello@xenexenterprise.pk>",
+                                 CONTACT_EMAIL="hello@xenexenterprise.pk")
+
+    def test_subscribe_sends_alert_and_welcome(self):
+        from django.core import mail
+        with self._mail():
+            self.client.post(reverse("newsletter"), {"email": "reader@example.com"})
+        self.assertEqual(len(mail.outbox), 2)
+        alert, welcome = mail.outbox
+        self.assertEqual(alert.to, ["hello@xenexenterprise.pk"])
+        self.assertEqual(alert.reply_to, ["reader@example.com"])
+        self.assertEqual(welcome.to, ["reader@example.com"])
+        self.assertEqual(welcome.reply_to, ["hello@xenexenterprise.pk"])
+        self.assertIn("hello@xenexenterprise.pk", welcome.from_email)
+
+    def test_contact_alert_reply_goes_to_visitor(self):
+        from django.core import mail
+        with self._mail():
+            self.client.post(reverse("contact"), {"name": "Ali", "email": "ali@example.com", "phone": "",
+                                                  "subject": "Partnership", "message": "Hello there team"})
+        to_team = [m for m in mail.outbox if m.to == ["hello@xenexenterprise.pk"]]
+        self.assertEqual(len(to_team), 1)
+        self.assertEqual(to_team[0].reply_to, ["ali@example.com"])
+
+    def test_no_mail_without_provider(self):
+        from django.core import mail
+        self.client.post(reverse("newsletter"), {"email": "quiet@example.com"})
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_site_shows_company_email(self):
+        self.assertContains(self.client.get(reverse("contact")), "hello@xenexenterprise.pk")

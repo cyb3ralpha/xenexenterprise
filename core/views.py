@@ -10,7 +10,7 @@ from django.views.decorators.http import require_GET
 from . import content
 from .forms import ContactForm, EnrollmentForm, ServiceInquiryForm, SubscribeForm
 from .models import BlogPost, Course, Newsletter, Service
-from .notify import alert
+from .notify import alert, notify_visitor
 from .settings_models import current as current_settings
 from .security import is_spam, note_submission, rate_limited
 
@@ -77,7 +77,11 @@ def service_inquiry(request, slug=None):
             note_submission(request, "inquiry")
             alert(request, f"New service inquiry: {inquiry.service_name}",
                   [f"From: {inquiry.name} <{inquiry.email}> {inquiry.phone}", "", inquiry.message],
-                  f"/admin/m/service-inquiries/{inquiry.pk}/")
+                  f"/admin/m/service-inquiries/{inquiry.pk}/", reply_to=inquiry.email)
+            notify_visitor(inquiry.email, f"We received your {inquiry.service_name} inquiry",
+                           f"Hello {inquiry.name},\n\nThank you for contacting Xenex Enterprise about "
+                           f"{inquiry.service_name}. Our team will get back to you within 24 hours.\n\n"
+                           "If you have anything to add, just reply to this email.")
             messages.success(request, f"Thank you for your inquiry about {inquiry.service_name}! "
                                       "We will contact you within 24 hours.")
             return redirect(request.path)
@@ -124,7 +128,11 @@ def enroll(request, slug=None):
                   [f"{enrollment.full_name} <{enrollment.email}> {enrollment.phone}",
                    f"City: {enrollment.city or '-'} · Mode: {enrollment.get_learning_mode_display()}",
                    f"Reference: {enrollment.reference}"],
-                  f"/admin/m/enrollments/{enrollment.pk}/")
+                  f"/admin/m/enrollments/{enrollment.pk}/", reply_to=enrollment.email)
+            notify_visitor(enrollment.email, f"Your enrollment request: {enrollment.course_name}",
+                           f"Hello {enrollment.full_name},\n\nWe received your enrollment request for "
+                           f"{enrollment.course_name} (reference {enrollment.reference}). Our team will contact "
+                           "you within 24 hours with the next steps.\n\nQuestions? Just reply to this email.")
             request.session["enrolled"] = {"name": enrollment.full_name, "course": enrollment.course_name,
                                            "reference": enrollment.reference}
             return redirect(request.path + "?done=1")
@@ -164,6 +172,14 @@ def newsletter(request):
         elif form.is_valid():
             created = form.save()
             note_submission(request, "subscribe")
+            email = form.cleaned_data["email"].strip().lower()
+            if created:
+                alert(request, "New newsletter subscriber", [f"Email: {email}"],
+                      "/admin/m/subscribers/", reply_to=email)
+                notify_visitor(email, "Welcome to the Xenex newsletter",
+                               "Hello,\n\nThanks for subscribing to the Xenex Enterprise newsletter. You'll get "
+                               "practical updates on AI, cyber security, web development and new Xenex Academy "
+                               "courses.\n\nHave a question or a project in mind? Just reply to this email.")
             messages.success(request, "Thank you for subscribing to our newsletter!" if created
                              else "You are already subscribed! Your subscription has been reactivated.")
             return redirect(reverse("newsletter") + "#subscribe")
@@ -203,7 +219,12 @@ def contact(request):
             msg = form.save()
             note_submission(request, "contact")
             alert(request, f"New contact message: {msg}",
-                  [f"From: {msg.name} <{msg.email}> {msg.phone}", "", msg.message], f"/admin/m/inquiries/{msg.pk}/")
+                  [f"From: {msg.name} <{msg.email}> {msg.phone}", "", msg.message], f"/admin/m/inquiries/{msg.pk}/",
+                  reply_to=msg.email)
+            notify_visitor(msg.email, "We received your message",
+                           f"Hello {msg.name},\n\nThank you for contacting Xenex Enterprise. We received your "
+                           "message and will get back to you soon.\n\nIf you have anything to add, just reply "
+                           "to this email.")
             messages.success(request, "Thank you for your enrollment request! We will contact you soon."
                              if msg.subject == "Course Enrollment" else
                              "Thank you for your message! We will get back to you soon.")
@@ -218,6 +239,7 @@ def legal(request, slug):
         raise Http404
     cfg = current_settings()
     body = cfg.privacy_policy if slug == "privacy-policy" else cfg.terms
+    body = body.replace("info@xenex.com", "hello@xenexenterprise.pk")  # old default address
     page = dict(page, slug=slug, body=body, updated_at=cfg.legal_updated or parse_date(content.PAGES_UPDATED))
     return render(request, "pages/legal.html", {"page": page, "nav": ""})
 

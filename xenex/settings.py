@@ -196,7 +196,11 @@ EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", default=True)
 EMAIL_TIMEOUT = 10
-DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", EMAIL_HOST_USER or "no-reply@xenex.com")
-ALERT_EMAILS = env_list("ALERT_EMAILS")  # comma-separated addresses that receive alerts
+# The company mailbox: outgoing mail is sent as this address, replies from customers come back to it,
+# and alerts about new inquiries, enrollments, orders and subscribers are delivered to it.
+CONTACT_EMAIL = os.environ.get("CONTACT_EMAIL", "hello@xenexenterprise.pk")
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", f"Xenex Enterprise <{EMAIL_HOST_USER or CONTACT_EMAIL}>")
+SERVER_EMAIL = DEFAULT_FROM_EMAIL
+ALERT_EMAILS = env_list("ALERT_EMAILS") or [CONTACT_EMAIL]  # comma-separated addresses that receive alerts
 if not EMAIL_HOST:
     EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"  # tests switch to locmem automatically

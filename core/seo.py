@@ -16,6 +16,8 @@ from django.utils.html import strip_tags
 OLD_DEFAULT_TITLE = "Xenex - Your Vision, Our Technology"
 OLD_DEFAULT_DESCRIPTION = ("Xenex provides AI, Cyber Security, Web Development, and Digital Marketing solutions "
                            "for startups and enterprises.")
+OLD_DEFAULT_EMAIL = "info@xenex.com"
+COMPANY_EMAIL = "hello@xenexenterprise.pk"
 OLD_DEFAULT_KEYWORDS = "AI, Cyber Security, Web Development, Digital Marketing, Technology, Pakistan"
 
 HOME_TITLE = "Xenex Enterprise | Software, AI & Cyber Security Company in Pakistan"
@@ -66,6 +68,8 @@ def improve_site(site):
         site["seo_description"] = HOME_DESCRIPTION
     if site.get("seo_keywords", "").strip() in ("", OLD_DEFAULT_KEYWORDS):
         site["seo_keywords"] = HOME_KEYWORDS
+    if site.get("email", "").strip().lower() in ("", OLD_DEFAULT_EMAIL):
+        site["email"] = COMPANY_EMAIL
     return site
 
 

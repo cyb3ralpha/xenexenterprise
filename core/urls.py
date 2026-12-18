@@ -22,6 +22,7 @@ urlpatterns = [
     path("terms/", views.legal, {"slug": "terms"}, name="terms"),
     path("robots.txt", views.robots_txt, name="robots"),
     path("sitemap.xml", views.sitemap_xml, name="sitemap"),
+    path("llms.txt", views.llms_txt, name="llms"),
     # links to the old PHP website, e.g. /service-detail.php?slug=web-development
     re_path(r"^(?P<page>[a-z-]+)\.php$", views.legacy_php, name="legacy_php"),
 ]

@@ -1,4 +1,4 @@
-{% load static %}<!doctype html>
+{% load static xenex_extras %}<!doctype html>
 <html lang="en" class="no-js">
 <head>
 <meta charset="utf-8">
@@ -6,15 +6,27 @@
 <title>{% block title %}{{ site.seo_title }}{% endblock %}</title>
 <meta name="description" content="{% block description %}{{ site.seo_description }}{% endblock %}">
 <meta name="keywords" content="{% block keywords %}{{ site.seo_keywords }}{% endblock %}">
-<meta name="theme-color" content="#FFFFFF">
+<meta name="robots" content="{% block robots %}index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1{% endblock %}">
+<meta name="author" content="{{ site.company_name }}">
+<meta name="theme-color" content="#7F00D9">
 <meta name="color-scheme" content="light">
-<link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
-<meta property="og:type" content="website">
+<meta name="format-detection" content="telephone=no">
+{% if google_site_verification %}<meta name="google-site-verification" content="{{ google_site_verification }}">{% endif %}
+{% if bing_site_verification %}<meta name="msvalidate.01" content="{{ bing_site_verification }}">{% endif %}
+<link rel="canonical" href="{% block canonical %}{{ canonical_url }}{% endblock %}">
+<link rel="alternate" hreflang="en" href="{{ canonical_url }}">
+<link rel="alternate" hreflang="x-default" href="{{ canonical_url }}">
+<meta property="og:type" content="{% block og_type %}website{% endblock %}">
+<meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="{{ site.company_name }}">
+<meta property="og:url" content="{{ canonical_url }}">
 <meta property="og:title" content="{% block og_title %}{{ site.seo_title }}{% endblock %}">
 <meta property="og:description" content="{% block og_description %}{{ site.seo_description }}{% endblock %}">
-<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% block og_image %}{% static 'images/og-default.jpg' %}{% endblock %}">
+<meta property="og:image" content="{% filter og_abs:base_url %}{% block og_image %}{% static 'images/og-default.jpg' %}{% endblock %}{% endfilter %}">
+<meta property="og:image:alt" content="{{ site.company_name }} - {{ site.tagline }}">
 <meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{{ org_ld|safe }}</script>
+{% block structured_data %}{% endblock %}
 <link rel="icon" href="{% static 'icons/favicon.ico' %}" sizes="any">
 <link rel="icon" type="image/svg+xml" href="{% static 'icons/icon.svg' %}">
 <link rel="icon" type="image/png" sizes="32x32" href="{% static 'icons/icon-32.png' %}">
@@ -42,6 +54,7 @@
   <button type="button" class="xv-announce__x" aria-label="Dismiss announcement">&times;</button>
 </div>
 <script>(function(){var b=document.getElementById('xvAnnounce');if(!b)return;var k='xn-ann-'+b.dataset.id;try{if(sessionStorage.getItem(k)){b.remove();return;}}catch(e){}b.querySelector('button').addEventListener('click',function(){b.remove();try{sessionStorage.setItem(k,'1');}catch(e){}});})();</script>{% endif %}
+{% if site.whatsapp_link %}<a class="wa-float" href="{{ site.whatsapp_link }}" target="_blank" rel="noopener noreferrer" aria-label="Chat with {{ site.site_name }} on WhatsApp"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><span>Chat with us</span></a>{% endif %}
 <button class="to-top" id="toTop" aria-label="Back to top"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></button>
 <script src="{% static 'js/theme.js' %}?v={{ asset_v }}" defer></script>
 {% block page_js %}{% endblock %}

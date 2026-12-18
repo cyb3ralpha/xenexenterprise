@@ -1,5 +1,6 @@
 {% extends "base.html" %}{% load static humanize xenex_extras %}
 {% block bodyclass %}home{% endblock %}
+{% block structured_data %}{% schema "faq" %}{% endblock %}
 {% block content %}
 
 <!-- HERO -->
@@ -13,6 +14,7 @@
     <div class="hero__grid">
       <div class="hero__text">
         <h1 class="hero__title">
+          <span class="hero__seo" data-in style="--d:.1">Software, AI &amp; Cyber Security Company in Pakistan</span>
           <span class="hl" data-in style="--d:.25">Your vision.</span>
           <span class="hl hl--accent" data-in style="--d:.39">Our</span>
           <span class="hl" data-in style="--d:.53">technology.</span>
@@ -203,6 +205,26 @@
   </div>
 </section>
 {% endif %}
+
+<!-- FAQ -->
+<section class="section section--line faq-sec" id="faq">
+  <div class="container faq-wrap">
+    <div class="faq-head">
+      <span class="kicker reveal">FAQ</span>
+      <h2 class="reveal" style="--i:1">Questions, <em>answered.</em></h2>
+      <p class="lede reveal" style="--i:2">Everything you need to know before starting a project with Xenex. Can't find your answer?</p>
+      <a class="btn btn--ghost btn--sm reveal" style="--i:3" href="{% url 'contact' %}">Ask us directly <i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+    <div class="faq">
+      {% home_faq as faqs %}{% for q, a in faqs %}
+      <details class="faq__item reveal" style="--i:{{ forloop.counter0 }}"{% if forloop.first %} open{% endif %}>
+        <summary><span>{{ q }}</span><i class="fa-solid fa-plus" aria-hidden="true"></i></summary>
+        <p>{{ a }}</p>
+      </details>
+      {% endfor %}
+    </div>
+  </div>
+</section>
 
 {% include "partials/cta_band.html" %}
 {% endblock %}

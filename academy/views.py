@@ -4,7 +4,6 @@ from functools import wraps
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
 from django.contrib.auth.forms import PasswordChangeForm
-from django.core.mail import send_mail
 from django.db import IntegrityError, transaction
 from django.db.models import Count, Q, Sum
 from django.http import Http404
@@ -314,7 +313,7 @@ def checkout(request, slug):
                   [f"Student: {_profile(user).full_name} <{user.email}>",
                    f"Amount: Rs. {order.amount} via {order.get_method_display()}",
                    f"Paid from: {order.payer_name} · Transaction ID: {order.transaction_id}"],
-                  f"/admin/m/orders/{order.pk}/")
+                  f"/admin/m/orders/{order.pk}/", reply_to=user.email)
             return redirect("academy:order", reference=order.reference)
     return render(request, "academy/checkout.html", _ctx(
         request, course=course, price=price, form=form, methods=methods, free=False))
@@ -356,10 +355,7 @@ def notify_student_paid(order, request=None):
     link = ""
     if request is not None and order.course:
         link = f"{request.scheme}://{request.get_host()}{reverse('academy:course', args=[order.course.slug])}"
-    try:
-        send_mail(f"Your access to {order.course_title} is ready",
-                  f"Hello,\n\nWe've confirmed your payment for {order.course_title} (order {order.reference}).\n"
-                  f"You can start learning now: {link or '/academy/'}\n\nXenex Academy",
-                  settings.DEFAULT_FROM_EMAIL, [order.user.email], fail_silently=True)
-    except Exception:
-        pass
+    from core.notify import notify_visitor
+    notify_visitor(order.user.email, f"Your access to {order.course_title} is ready",
+                   f"Hello,\n\nWe've confirmed your payment for {order.course_title} (order {order.reference}).\n"
+                   f"You can start learning now: {link or '/academy/'}\n\nQuestions? Just reply to this email.")

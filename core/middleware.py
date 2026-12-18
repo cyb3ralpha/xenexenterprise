@@ -12,7 +12,7 @@ from django.utils import timezone
 
 log = logging.getLogger(__name__)
 
-SKIP_PREFIXES = ("/admin", "/dashboard", "/static", "/media", "/favicon", "/robots.txt", "/sitemap", "/.well-known")
+SKIP_PREFIXES = ("/admin", "/dashboard", "/static", "/media", "/favicon", "/robots.txt", "/sitemap", "/llms.txt", "/.well-known")
 BOT_WORDS = ("bot", "crawl", "spider", "slurp", "facebookexternalhit", "preview", "monitor", "curl", "wget",
              "python-requests", "headless", "lighthouse", "vercel")
 ANALYTICS_KEEP_DAYS = 365

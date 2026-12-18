@@ -1,6 +1,6 @@
 {% extends "base.html" %}
-{% block title %}Our Blog{% if page_obj.number > 1 %} (page {{ page_obj.number }}){% endif %} - Xenex{% endblock %}
-{% block description %}Stay updated with the latest insights, tutorials, and case studies from Xenex.{% endblock %}
+{% block title %}Tech Blog: AI, Cyber Security & Web Insights{% if page_obj.number > 1 %} (page {{ page_obj.number }}){% endif %} | Xenex{% endblock %}
+{% block description %}Practical articles on AI, cyber security, web development and digital growth from the engineers at Xenex Enterprise.{% endblock %}
 {% block keywords %}Blog, Insights, Tutorials, Case Studies, Xenex{% endblock %}
 {% block content %}
 {% include "partials/page_hero.html" with crumb="Blog" eyebrow="Insights" ptitle="Our Blog" sub="The latest insights, tutorials and case studies from our team of experts." %}

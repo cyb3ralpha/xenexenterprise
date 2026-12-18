@@ -19,9 +19,10 @@
         <li><a class="nav__link{% if nav == 'contact' %} is-active{% endif %}" href="{% url 'contact' %}">{% if nav == 'contact' %}<span class="sq"></span>{% endif %}Contact Us</a></li>
       </ul>
     </nav>
-    {% if user.is_authenticated and not user.is_staff %}<div class="hdr-cta">
-      <a class="btn btn--primary btn--sm" href="{% url 'academy:dashboard' %}"><i class="fa-solid fa-graduation-cap"></i><span>My learning</span></a>
-    </div>{% endif %}
+    <div class="hdr-cta">
+      {% if user.is_authenticated and not user.is_staff %}<a class="btn btn--ghost btn--sm" href="{% url 'academy:dashboard' %}"><i class="fa-solid fa-graduation-cap"></i><span>My learning</span></a>{% endif %}
+      <a class="btn btn--primary btn--sm" href="{% url 'inquiry' %}"><span>Start a project</span><i class="fa-solid fa-arrow-right"></i></a>
+    </div>
     <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><span></span><span></span><span></span></button>
   </div>
 </header>
@@ -45,5 +46,6 @@
     <div class="mnav__item" style="--i:4"><a href="{% url 'blog' %}"{% if nav == 'blog' %} class="is-active"{% endif %}><span>Blog</span><span class="arr">&#8599;</span></a></div>
     <div class="mnav__item" style="--i:5"><a href="{% url 'contact' %}"{% if nav == 'contact' %} class="is-active"{% endif %}><span>Contact Us</span><span class="arr">&#8599;</span></a></div>
   </nav>
+  <div class="mnav__cta" style="--i:6"><a class="btn btn--primary" href="{% url 'inquiry' %}"><span>Start a project</span><i class="fa-solid fa-arrow-right"></i></a>{% if site.phone_link %}<a class="btn btn--ghost" href="tel:{{ site.phone_link }}"><i class="fa-solid fa-phone"></i><span>Call us</span></a>{% endif %}</div>
   <div class="mnav__foot"><span>{{ site.company_name }} &copy; {% now "Y" %}</span><span>{{ site.tagline }}</span></div>
 </div>

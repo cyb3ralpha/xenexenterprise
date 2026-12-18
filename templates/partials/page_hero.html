@@ -1,4 +1,10 @@
-<section class="page-hero"><div class="container page-hero__inner">
+{% load xenex_extras %}<section class="page-hero"><div class="container page-hero__inner">
+  {% if crumb %}<nav class="crumbs" aria-label="Breadcrumb">
+    <a href="{% url 'home' %}">Home</a>
+    {% if parent and parent_url %}<i class="fa-solid fa-chevron-right" aria-hidden="true"></i><a href="{{ parent_url }}">{{ parent }}</a>{% endif %}
+    <i class="fa-solid fa-chevron-right" aria-hidden="true"></i><span aria-current="page">{{ crumb|truncatechars:60 }}</span>
+  </nav>{% breadcrumb_ld parent parent_url crumb %}{% endif %}
+  {% if eyebrow %}<span class="eyebrow">{{ eyebrow }}</span>{% endif %}
   <h1 class="page-hero__title" data-split>{{ ptitle }}</h1>
   {% if sub %}<p class="page-hero__sub">{{ sub }}</p>{% endif %}
 </div></section>

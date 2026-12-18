@@ -42,7 +42,7 @@ class PageTests(SiteBase):
         self.assertContains(r, "/static/css/theme.css")
         self.assertContains(r, "/static/icons/favicon.ico")
         self.assertContains(r, "Your Vision, Our Technology")
-        self.assertContains(r, "Xenex - Your Vision, Our Technology</title>")
+        self.assertContains(r, "Software, AI &amp; Cyber Security Company in Pakistan</title>")
 
     def test_homepage_shows_featured_services_only(self):
         r = self.client.get(reverse("home"))

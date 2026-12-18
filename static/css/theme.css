@@ -1349,3 +1349,59 @@ html[data-xv-scaled] .xv-announce{width:min(720px,calc(100% - 28px))}
 .error-page{position:relative}
 .error-page::before{top:0;left:50%;width:min(80vw,520px);aspect-ratio:200/184;transform:translateX(-50%);background:rgba(138,43,226,.1);z-index:-1}
 @media (max-width:900px){.page-hero::after{opacity:.5;right:-60px}}
+
+/* =====================================================================
+   PREMIUM + UX LAYER (Dec 2026)
+   Keyword eyebrow in the hero H1, header CTA, mobile CTA, FAQ accordion,
+   WhatsApp button, refined focus/selection and smoother details.
+   ===================================================================== */
+::selection{background:rgba(127,0,217,.18);color:#120B24}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:6px}
+.btn{transition:transform .25s var(--ease),box-shadow .3s var(--ease),background .25s,border-color .25s,color .25s}
+.btn--primary{background:linear-gradient(135deg,#8A2BE2 0%,#7F00D9 55%,#5B1A9E 100%);box-shadow:0 10px 28px -12px rgba(127,0,217,.65),inset 0 1px 0 rgba(255,255,255,.18)}
+.btn--primary:hover{transform:translateY(-2px);box-shadow:0 16px 36px -14px rgba(127,0,217,.75),inset 0 1px 0 rgba(255,255,255,.22)}
+.btn--primary:active{transform:translateY(0)}
+
+/* Hero: keyword line that is part of the H1 (visible, small, uppercase) */
+.hero__seo{display:inline-flex;align-items:center;gap:10px;margin-bottom:22px;font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--blue);line-height:1.5;padding:7px 14px 7px 12px;border:1px solid rgba(138,43,226,.22);border-radius:999px;background:rgba(138,43,226,.05)}
+.hero__seo::before{content:"";width:7px;height:7px;border-radius:50%;background:#FD5F00;box-shadow:0 0 0 4px rgba(253,95,0,.15);flex-shrink:0}
+@media (max-width:600px){.hero__seo{font-size:10.5px;letter-spacing:.14em}}
+
+/* Header CTA (always visible on desktop) */
+.hdr-cta{margin-left:18px}
+.hdr-cta .btn--sm{font-size:12.5px;letter-spacing:.02em}
+@media (max-width:1180px){.hdr-cta .btn--primary span{display:inline}.hdr-cta .btn--primary i{margin-left:6px}}
+
+/* Mobile menu CTA */
+.mnav__cta{display:flex;gap:10px;flex-wrap:wrap;padding:22px 0 6px;transform:translateY(16px);opacity:0;transition:transform .5s var(--ease) .38s,opacity .5s ease .38s}
+.mnav.is-open .mnav__cta{transform:none;opacity:1}
+.mnav__cta .btn{flex:1 1 160px;justify-content:center}
+
+/* Breadcrumbs: tap-friendly */
+.crumbs a{padding:6px 0}
+
+/* FAQ */
+.faq-wrap{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(32px,6vw,96px);align-items:start}
+.faq-head{position:sticky;top:120px}
+.faq-head h2 em{font-style:italic}
+.faq{display:flex;flex-direction:column;gap:12px}
+.faq__item{border:1px solid var(--line);border-radius:var(--r-lg);background:#fff;transition:border-color .25s,box-shadow .3s var(--ease),background .25s}
+.faq__item:hover{border-color:rgba(138,43,226,.3)}
+.faq__item[open]{border-color:rgba(138,43,226,.35);background:linear-gradient(180deg,rgba(138,43,226,.04),#fff 60%);box-shadow:0 18px 40px -28px rgba(60,20,120,.45)}
+.faq__item summary{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:20px 24px;cursor:pointer;list-style:none;font-weight:600;font-size:16px;color:#120B24;line-height:1.45}
+.faq__item summary::-webkit-details-marker{display:none}
+.faq__item summary i{flex-shrink:0;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;font-size:12px;color:var(--blue);background:rgba(138,43,226,.08);transition:transform .3s var(--ease),background .25s,color .25s}
+.faq__item[open] summary i{transform:rotate(45deg);background:var(--blue);color:#fff}
+.faq__item p{margin:0;padding:0 24px 22px;color:var(--muted);font-size:15px;max-width:62ch}
+@media (max-width:900px){.faq-wrap{grid-template-columns:1fr}.faq-head{position:static}}
+
+/* WhatsApp floating button (only when a WhatsApp number is set in the dashboard) */
+.wa-float{position:fixed;left:22px;bottom:22px;z-index:90;display:inline-flex;align-items:center;gap:10px;height:50px;padding:0 18px 0 14px;border-radius:999px;background:#25D366;color:#fff;font-weight:600;font-size:14px;box-shadow:0 12px 30px -10px rgba(37,211,102,.7);transition:transform .25s var(--ease),box-shadow .3s}
+.wa-float i{font-size:24px}
+.wa-float:hover{transform:translateY(-3px);box-shadow:0 18px 36px -12px rgba(37,211,102,.8)}
+@media (max-width:600px){.wa-float{width:52px;height:52px;padding:0;justify-content:center}.wa-float span{display:none}}
+
+/* Cards and images: smoother, consistent polish */
+.icard,.tile,.panel,.post-card,.course-card{transition-timing-function:var(--ease)}
+img{height:auto}
+@media (prefers-reduced-motion:reduce){.btn,.faq__item,.wa-float{transition:none}.btn--primary:hover,.wa-float:hover{transform:none}}

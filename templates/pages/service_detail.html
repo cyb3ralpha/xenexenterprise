@@ -1,8 +1,8 @@
 {% extends "base.html" %}
-{% block title %}{{ service.name }} - Xenex{% endblock %}
+{% block title %}{{ service.name }} Services in Pakistan | Xenex Enterprise{% endblock %}
 {% block description %}{{ service.description|truncatechars:160 }}{% endblock %}
 {% block keywords %}{{ service.name }}, Xenex, Services, {{ service.category|default:"Technology" }}{% endblock %}
-{% block og_title %}{{ service.name }} - Xenex{% endblock %}
+{% block og_title %}{{ service.name }} Services | Xenex Enterprise{% endblock %}{% block structured_data %}{% load xenex_extras %}{% schema "service" service %}{% endblock %}
 {% block og_description %}{{ service.description|truncatechars:160 }}{% endblock %}
 {% block content %}
 {% url 'services' as services_url %}

@@ -1,5 +1,5 @@
 {% extends "base.html" %}{% load humanize %}
-{% block title %}{{ course.title }} - Xenex{% endblock %}
+{% block title %}{{ course.title }} Course | Xenex Academy{% endblock %}{% block structured_data %}{% load xenex_extras %}{% schema "course" course %}{% endblock %}
 {% block description %}{{ course.description|truncatechars:160 }}{% endblock %}
 {% block keywords %}{{ course.title }}, Courses, Xenex, Training{% endblock %}
 {% block og_title %}{{ course.title }} - Xenex{% endblock %}

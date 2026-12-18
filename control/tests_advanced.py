@@ -264,10 +264,12 @@ class ChartsAndEmailTests(Base):
     def test_alert_email_sent_for_new_message(self):
         self.client.post(reverse("contact"), {"name": "N", "email": "n@example.org", "subject": "Partnership",
                                               "message": "Hello there"})
-        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(len(mail.outbox), 2)  # alert to the team + confirmation to the visitor
         self.assertIn("Partnership", mail.outbox[0].subject)
         self.assertTrue(mail.outbox[0].subject.startswith("[Xenex]"))
         self.assertEqual(mail.outbox[0].to, ["team@example.org"])
+        self.assertEqual(mail.outbox[0].reply_to, ["n@example.org"])
+        self.assertEqual(mail.outbox[1].to, ["n@example.org"])
 
     @override_settings(EMAIL_HOST="smtp.invalid", ALERT_EMAILS=["team@example.org"],
                        EMAIL_BACKEND="django.core.mail.backends.smtp.EmailBackend", EMAIL_PORT=1, EMAIL_TIMEOUT=1)

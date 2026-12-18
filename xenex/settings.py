@@ -52,8 +52,8 @@ if not SECRET_KEY:
     else:
         SECRET_KEY = "django-insecure-local-development-only"
 
-ALLOWED_HOSTS = ["localhost", "127.0.0.1", ".vercel.app", "xenex.com", "www.xenex.com"] + env_list("DJANGO_ALLOWED_HOSTS")
-CSRF_TRUSTED_ORIGINS = ["https://*.vercel.app", "https://xenex.com", "https://www.xenex.com"] + env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
+ALLOWED_HOSTS = ["localhost", "127.0.0.1", ".vercel.app", "xenexenterprise.pk", "www.xenexenterprise.pk", "xenex.com", "www.xenex.com"] + env_list("DJANGO_ALLOWED_HOSTS")
+CSRF_TRUSTED_ORIGINS = ["https://*.vercel.app", "https://xenexenterprise.pk", "https://www.xenexenterprise.pk", "https://xenex.com", "https://www.xenex.com"] + env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
 
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

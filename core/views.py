@@ -291,26 +291,74 @@ def media(request, path):
     return resp
 
 
+def _is_secondary_host(request):
+    """True when SITE_URL names the main domain and this request came in on another host
+    (for example a *.vercel.app preview). Those copies are kept out of search results."""
+    from urllib.parse import urlsplit
+    from .seo import base_url
+    import os
+    if not os.environ.get("SITE_URL"):
+        return False
+    return urlsplit(base_url(request)).netloc.lower() != request.get_host().lower()
+
+
 def robots_txt(request):
-    lines = ["User-agent: *", "Disallow: /admin/", "Disallow: /dashboard/", "Disallow: /academy/checkout/",
-             "Disallow: /academy/orders/", "Disallow: /academy/account/",
-             f"Sitemap: {request.scheme}://{request.get_host()}/sitemap.xml", ""]
-    return HttpResponse("\n".join(lines), content_type="text/plain")
+    from .seo import base_url
+    if _is_secondary_host(request):
+        lines = ["User-agent: *", "Disallow: /", ""]
+    else:
+        lines = ["User-agent: *", "Allow: /", "Disallow: /admin/", "Disallow: /dashboard/",
+                 "Disallow: /academy/checkout/", "Disallow: /academy/orders/", "Disallow: /academy/account/",
+                 "Disallow: /academy/login/", "Disallow: /academy/password-reset/", "Disallow: /*?preview=",
+                 "", f"Sitemap: {base_url(request)}/sitemap.xml", ""]
+    resp = HttpResponse("\n".join(lines), content_type="text/plain")
+    resp["Cache-Control"] = "public, max-age=3600"
+    return resp
+
+
+def llms_txt(request):
+    """Plain-text summary for AI search engines and assistants (llmstxt.org)."""
+    from .seo import base_url, improve_site
+    root = base_url(request)
+    site = improve_site(current_settings().as_site())
+    out = [f"# {site['company_name']}", "", f"> {site['seo_description']}", "",
+           f"Contact: {site['email']} | {site['phone']} | {site['location']}", "", "## Services"]
+    out += [f"- [{s.name}]({root}{s.get_url()}): {s.description}" for s in Service.public()]
+    out += ["", "## Learn", f"- [Xenex Academy]({root}{reverse('academy:dashboard')}): online video courses with verifiable certificates",
+            f"- [Courses]({root}{reverse('courses')})", "", "## Company",
+            f"- [About]({root}{reverse('about')})", f"- [Blog]({root}{reverse('blog')})",
+            f"- [Contact]({root}{reverse('contact')})", f"- [Start a project]({root}{reverse('inquiry')})", ""]
+    resp = HttpResponse("\n".join(out), content_type="text/plain; charset=utf-8")
+    resp["Cache-Control"] = "public, max-age=3600"
+    return resp
 
 
 def sitemap_xml(request):
-    """Public pages and published records only. Admin routes are never listed."""
+    """Public pages and published records only, with last-modified dates. Admin routes are never listed."""
     from django.utils.html import escape
-    base = f"{request.scheme}://{request.get_host()}"
-    urls = [reverse(n) for n in ("home", "about", "services", "courses", "blog", "newsletter", "contact",
-                                 "inquiry", "privacy", "terms")]
-    urls += [s.get_url() for s in Service.public()]
-    urls += [c.get_url() for c in Course.public()]
-    urls += [reverse("academy:dashboard"), reverse("academy:register")]
-    urls += [reverse("academy:course", args=[c.slug]) for c in Course.public().filter(sell_online=True)]
-    urls += [p.get_url() for p in BlogPost.public()]
-    urls += [n.get_url() for n in Newsletter.public()]
-    body = "".join(f"<url><loc>{escape(base + u)}</loc></url>" for u in urls)
+    from .seo import base_url
+    base = base_url(request)
+
+    def day(dt):
+        return dt.date().isoformat() if dt else ""
+
+    entries = [(reverse(n), "") for n in ("home", "about", "services", "courses", "blog", "newsletter", "contact",
+                                         "inquiry", "privacy", "terms")]
+    entries += [(s.get_url(), day(getattr(s, "updated_at", None))) for s in Service.public()]
+    entries += [(c.get_url(), day(getattr(c, "updated_at", None))) for c in Course.public()]
+    entries += [(reverse("academy:dashboard"), ""), (reverse("academy:register"), "")]
+    entries += [(reverse("academy:course", args=[c.slug]), day(getattr(c, "updated_at", None)))
+                for c in Course.public().filter(sell_online=True)]
+    entries += [(p.get_url(), day(p.updated_at)) for p in BlogPost.public()]
+    entries += [(n.get_url(), day(getattr(n, "updated_at", None))) for n in Newsletter.public()]
+    seen, body = set(), []
+    for u, lm in entries:
+        if u in seen:
+            continue
+        seen.add(u)
+        body.append(f"<url><loc>{escape(base + u)}</loc>" + (f"<lastmod>{lm}</lastmod>" if lm else "") + "</url>")
     xml = ('<?xml version="1.0" encoding="UTF-8"?>'
-           f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>')
-    return HttpResponse(xml, content_type="application/xml")
+           f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{"".join(body)}</urlset>')
+    resp = HttpResponse(xml, content_type="application/xml")
+    resp["Cache-Control"] = "public, max-age=3600"
+    return resp
